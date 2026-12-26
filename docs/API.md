@@ -138,3 +138,14 @@ Show a cutoff only when `aggregate_cutoff` is not `null`. The word `verified` in
 
 ## Missing: a list of all courses
 The backend has **no** `GET /api/courses` yet. The course list page can use fake data until it is added.
+
+### GET /api/courses
+Lists every course in alphabetical order. No login needed. Filter by `primary_track` in the frontend.
+```json
+{
+  "count": 1,
+  "courses": [
+    { "id": 2, "name": "Computer Science", "primary_track": "Science", "description": "Example description" }
+  ]
+}
+```
