@@ -1,33 +1,46 @@
-import { Routes, Route, Navigate } from 'react-router';
-import ProtectedRoute from './components/auth/ProtectedRoute.jsx';
-import preciousRoutes from './pages/auth/routes.js';
-import assessmentRoutes from './pages/assessment/routes.js';
-import courseRoutes from './pages/courses/routes.js';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './context/AuthContext.jsx';
+import Layout from './components/Layout.jsx';
+import Welcome from './pages/Welcome.jsx';
+import SignUp from './pages/SignUp.jsx';
+import LogIn from './pages/LogIn.jsx';
+import Terms from './pages/Terms.jsx';
+import Intro from './pages/Intro.jsx';
+import Assessment from './pages/Assessment.jsx';
+import CloseCall from './pages/CloseCall.jsx';
+import Result from './pages/Result.jsx';
+import Home from './pages/Home.jsx';
+import CourseDetail from './pages/CourseDetail.jsx';
+import Account from './pages/Account.jsx';
+import NotFound from './pages/NotFound.jsx';
 
-// All three lists joined into one.
-const allRoutes = [...preciousRoutes, ...assessmentRoutes, ...courseRoutes];
-
-// Addresses that need login.
-const PROTECTED = ['/home', '/account', '/start', '/assessment', '/choose', '/result'];
-
-// Turns one list entry into a route.
-function toRoute(route) {
-  return <Route key={route.path} path={route.path} element={<route.Page />} />;
+function RequireAuth({ children }) {
+  const { user } = useAuth();
+  const location = useLocation();
+  return user ? children : <Navigate to="/login" state={{ from: location }} replace />;
 }
 
 export default function App() {
   return (
     <Routes>
-      {/* Open to everyone */}
-      {allRoutes.filter((r) => !PROTECTED.includes(r.path)).map(toRoute)}
+      <Route path="/" element={<Welcome />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/login" element={<LogIn />} />
+      <Route path="/terms" element={<Terms />} />
+      {/* Course pages are open to everyone */}
+      <Route path="/courses/:id" element={<main className="page"><CourseDetail /></main>} />
 
-      {/* Only for logged in students: the guard wraps these */}
-      <Route element={<ProtectedRoute />}>
-        {allRoutes.filter((r) => PROTECTED.includes(r.path)).map(toRoute)}
+      <Route path="/assessment/intro" element={<RequireAuth><Intro /></RequireAuth>} />
+      <Route path="/assessment" element={<RequireAuth><Assessment /></RequireAuth>} />
+      <Route path="/assessment/close-call" element={<RequireAuth><CloseCall /></RequireAuth>} />
+
+      <Route element={<RequireAuth><Layout /></RequireAuth>}>
+        <Route path="/home" element={<Home />} />
+        <Route path="/result" element={<Result />} />
+        <Route path="/account" element={<Account />} />
       </Route>
 
-      {/* Unknown addresses go to Welcome */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

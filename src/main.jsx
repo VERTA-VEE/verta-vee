@@ -1,18 +1,23 @@
-import { StrictMode } from 'react';
+import './safeStorage.js';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
+import { BrowserRouter, MemoryRouter } from 'react-router-dom';
 import App from './App.jsx';
-import './theme/tokens.css';
-import './components/ui.css';
-import AuthProvider from './components/auth/AuthProvider.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import './styles.css';
+import { initTheme } from './hooks/useTheme.js';
+
+initTheme();
+
+// MemoryRouter keeps the address bar untouched; it is only used for the shareable preview build.
+const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : BrowserRouter;
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      {/* Shares login information with the whole app */}
+  <React.StrictMode>
+    <Router>
       <AuthProvider>
         <App />
-        </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>,
+      </AuthProvider>
+    </Router>
+  </React.StrictMode>
 );

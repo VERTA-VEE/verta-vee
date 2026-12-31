@@ -1,16 +1,45 @@
-# React + Vite
+# Verta frontend (React + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Phone-first career guide for JSS and SSS students. Works on desktop too.
 
-Currently, two official plugins are available:
+## Run it on your computer
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You need Node.js 18 or newer (check with `node -v`).
 
-## React Compiler
+```bash
+npm install     # first time only
+npm run dev     # open the address it prints, usually http://localhost:5173
+npm test        # walks through the main journeys with a pretend backend
+npm run build   # makes the real files for hosting, in dist/
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**It talks to the live backend**, so an account you create here is a real account.
+To use a backend on your own computer instead, copy `.env.example` to `.env`.
 
-## Expanding the ESLint configuration
+## How the test works
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Juniors (JSS)** rate 21 activities and get a department suggestion.
+- **Seniors (SSS)** pick their department, rate its activities, and see its course groups ranked. They are never pointed to another department.
+- If a department does not have all its questions yet, its seniors see a note and their courses. Their one attempt is not used. The test opens by itself once the questions are loaded.
+
+What the backend sends and expects is in `docs/API.md`.
+
+## Where things are
+
+```
+src/
+  App.jsx             all the routes (pages)
+  styles.css          colours and look. Colours are at the top
+  config/settings.js  department names on screen, minimum password length
+  config/launch.js    launch date, and a switch that closes sign up until then (off)
+  content/landing.js  words on the landing page
+  api/client.js       every call to the backend, in one place
+  components/         shared pieces: buttons, fields, loading and error screens
+  pages/              one file per screen
+  test/               the pretend backend used by the tests
+```
+
+## Built but switched off
+
+Olu chat (`pages/Olu.jsx`), Scholar and payment (`pages/Scholar.jsx`) and the launch countdown
+(`components/LaunchCountdown.jsx`) are not linked from any page yet.

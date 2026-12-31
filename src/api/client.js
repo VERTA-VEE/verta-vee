@@ -1,49 +1,108 @@
-// The one place where the app talks to the Verta backend.
+// Talks to the real Verta backend and reshapes its answers into what the screens expect.
+import { ApiError } from './errors.js';
 
-// The backend address, read from the .env file.
-const BASE_URL = import.meta.env.VITE_API_URL;
+const BASE = (import.meta.env.VITE_API_URL || 'https://verta-backend-96yg.onrender.com') + '/api';
+const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
+let onSessionEnded = () => {};
+export const setSessionEndedHandler = (fn) => { onSessionEnded = fn; };
 
-// Our own error type, so pages get a message and the status code.
-export class ApiError extends Error {
-  constructor(message, status) {
-    super(message); // let the normal Error store the message
-    this.name = 'ApiError';
-    this.status = status; // for example 401. We use 0 for "no connection"
-  }
-}
-
-// path: e.g. '/api/auth/login'
-// method: 'GET' to ask for data, 'POST' to send it
-// body: the data to send, if any
-// token: proof that the user is logged in, if needed
-export async function apiRequest(path, { method = 'GET', body, token } = {}) {
-  // Headers are extra notes sent along with a request.
-  const headers = {};
-  if (body) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  let response;
+async function request(path, { method = 'GET', body } = {}) {
+  const token = sessionStorage.getItem('verta_token'); // gone when the tab closes
+  let res;
   try {
-    // fetch sends the request. await means "wait for the answer".
-    response = await fetch(`${BASE_URL}${path}`, {
+    res = await fetch(BASE + path, {
       method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined, // turn data into JSON text
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    // We only get here if no answer arrived at all.
-    throw new ApiError('Could not reach Verta. Check your internet and try again.', 0);
+    throw new ApiError('Could not reach the server', 0);
   }
-
-  // Turn the JSON answer back into data. Use null if it isn't JSON.
-  const data = await response.json().catch(() => null);
-
-  // response.ok is false for codes like 400, 401 or 500.
-  if (!response.ok) {
-    // Your backend uses "message" in some places and "error" in others.
-    const message = data?.message || data?.error || 'Something went wrong. Please try again.';
-    throw new ApiError(message, response.status);
-  }
-
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && token) onSessionEnded();
+  if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code, low(data.department));
   return data;
 }
+
+const cap = (t) => t && t[0].toUpperCase() + t.slice(1);   // "science" -> "Science"
+const session = ({ token, user }) => ({ token, user: { ...user, fullName: user.full_name } });
+const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; throw e; };
+
+// Sends the ratings. If tracks are close, keep them so the student's choice can be sent with them.
+async function rate(body) {
+  const data = await request('/aptitude/submit-ratings', { method: 'POST', body });
+  if (!data.tie) { // saved for good, so the answers kept on this device can go
+    ['verta_pending', 'verta_answers'].forEach((k) => sessionStorage.removeItem(k));
+    return { status: 'done' };
+  }
+  sessionStorage.setItem('verta_pending', JSON.stringify(body));
+  return { status: 'close_call', options: data.tied_tracks.map(low) };
+}
+
+export const api = {
+  // The free server sleeps when nobody uses it. Calling it early wakes it while the student is still reading.
+  wake: () => { fetch(BASE.replace(/\/api$/, '/')).catch(() => {}); },
+
+  signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
+  login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
+
+  // The saved account: level, department and whether the test is already finished.
+  me: () => request('/auth/me').then(({ user }) => ({
+    level: user.level, department: low(user.department), finished: user.assessment_locked,
+  })),
+
+  // Seniors only. Saves the department, which decides which questions come next.
+  setDepartment: (department) => request('/aptitude/department', { method: 'POST', body: { department: cap(department) } }),
+
+  // The backend picks the questions from the account, so nothing is sent here.
+  questions: async () => {
+    const data = await request('/aptitude/items');
+    // Mix the tracks (one from each in turn) so students cannot see which is which.
+    const groups = data.sections.map((s) => s.items);
+    const questions = [];
+    for (let i = 0; groups.some((g) => g[i]); i += 1) {
+      groups.forEach((g) => g[i] && questions.push({ id: g[i].id, text: g[i].item_text }));
+    }
+    return { sections: [{ name: 'What you enjoy', questions }] };
+  },
+  submit: ({ answers }) => rate({
+    ratings: answers.map((a) => ({ item_id: a.questionId, rating: a.rating })),
+  }),
+  choose: (track) => rate({ ...JSON.parse(sessionStorage.getItem('verta_pending')), chosen_track: cap(track) }),
+
+  // Two kinds of result. "groups" is the new senior test: course groups already in order.
+  // "tracks" is for juniors.
+  result: () => request('/aptitude/result').then((r) => (r.test === 'groups' ? {
+    test: 'groups',
+    track: low(r.department), // Home opens on this tab
+    department: low(r.department),
+    groups: r.groups.map((g) => ({ ...g, score: Math.round(g.score) })),
+  } : {
+    test: 'tracks',
+    track: low(r.recommended_track),
+    scores: Object.fromEntries(Object.entries(r.scores).map(([k, v]) => [low(k), Math.round(v)])),
+    department: low(r.department),
+    matchesDepartment: r.matches_department,
+  }), orNull(null)),
+
+  courses: (track) => request('/courses').then((d) => d.courses
+    .map((c) => ({ ...c, track: low(c.primary_track) }))
+    .filter((c) => !track || c.track === track)),
+
+  course: async (id) => {
+    const [c, u] = await Promise.all([
+      request(`/courses/${id}`),
+      request(`/courses/${id}/universities`).catch(orNull({ universities: [] })),
+    ]);
+    return {
+      name: c.name, track: low(c.primary_track), description: c.description,
+      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements,
+      universities: u.universities.map((x) => ({
+        name: x.name, state: x.state, type: x.type, session: x.cutoff_session,
+        // Only numbers we approved are shown as verified.
+        verified: x.cutoff_status === 'approved' && x.aggregate_cutoff !== null,
+        score: x.aggregate_cutoff,
+      })),
+    };
+  },
+};

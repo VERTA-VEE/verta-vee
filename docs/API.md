@@ -42,7 +42,15 @@ Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign u
 ```
 **Scores here are text, not numbers.** Use `Number(score)`. Before the assessment, the scores and recommended_track are `null`.
 
-## Questions: GET /api/aptitude/items?level=SSS (login needed)
+## Department: POST /api/aptitude/department (login needed, seniors only)
+Send `{ "department": "Arts" }` before asking for the questions. It can be changed until the test is finished.
+
+## Questions: GET /api/aptitude/items (login needed)
+The level and department come from the account, so send neither. The answer has a `test` field:
+- `groups`: seniors. One section with their department's questions.
+- `tracks`: juniors. Three sections, as below.
+
+A senior with no department gets 409 with `"code": "DEPARTMENT_NEEDED"`. A senior whose department is still missing questions gets 409 with `"code": "DEPARTMENT_NOT_READY"`, and their one attempt is not used.
 ```json
 {
   "level": "SSS",
@@ -58,9 +66,9 @@ Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign u
 The real lists are longer. Build from what arrives, never a fixed number.
 
 ## Submit: POST /api/aptitude/submit-ratings (login needed)
-Send every item once. `department` is optional and for SSS only.
+Send every item once. The close call below happens only in the `tracks` test.
 ```json
-{ "level": "SSS", "department": "Science", "ratings": [{ "item_id": 1, "rating": 5 }] }
+{ "ratings": [{ "item_id": 1, "rating": 5 }] }
 ```
 **Close call** (nothing is locked yet):
 ```json
@@ -88,7 +96,7 @@ Send the same body again with `"chosen_track": "Science"` added.
 `department` and `matches_department` are `null` for JSS, or if no department was sent. A second submit after locking gives 403.
 
 ## Saved result: GET /api/aptitude/result (login needed)
-Same as the final result, without `tie`. Gives 404 if the assessment is not done.
+Same as the final result, without `tie`. The `groups` test has a `groups` list instead, already in order. See `docs/ASSESSMENT_API.md` in the backend. Gives 404 if the assessment is not done.
 
 ## One course: GET /api/courses/1
 ```json
@@ -109,7 +117,6 @@ Same as the final result, without `tie`. Gives 404 if the assessment is not done
 ## Universities for a course: GET /api/courses/1/universities
 Optional filter: `?type=Federal`, `State` or `Private`.
 
-**This is the NEW shape. It is not live until the backend change is pushed.**
 ```json
 {
   "course_id": 1,
@@ -122,7 +129,7 @@ Optional filter: `?type=Federal`, `State` or `Private`.
       "localized_course_name": "Medicine & Surgery (MBBS)", "duration_years": 6,
       "aggregate_cutoff": 80.5, "cutoff_session": "2026/2027",
       "cutoff_source_url": "https://example.com",
-      "cutoff_updated_at": "2026-11-28T07:00:00.000Z", "cutoff_status": "verified"
+      "cutoff_updated_at": "2026-11-28T07:00:00.000Z", "cutoff_status": "approved"
     },
     {
       "id": 2, "name": "Sample University B", "state": "Osun", "type": "State",
@@ -134,12 +141,9 @@ Optional filter: `?type=Federal`, `State` or `Private`.
   ]
 }
 ```
-Show a cutoff only when `aggregate_cutoff` is not `null`. The word `verified` in `cutoff_status` above is an assumption, so Precious must check the real value in the database before anyone relies on it. If no university matches, you get 404, so show an empty message.
+Show a cutoff only when `cutoff_status` is `approved` and `aggregate_cutoff` is not `null`. If no university matches, you get 404, so show an empty message.
 
-## Missing: a list of all courses
-The backend has **no** `GET /api/courses` yet. The course list page can use fake data until it is added.
-
-### GET /api/courses
+## All courses: GET /api/courses
 Lists every course in alphabetical order. No login needed. Filter by `primary_track` in the frontend.
 ```json
 {
