@@ -49,6 +49,7 @@ export const api = {
   // The saved account: level, department and whether the test is already finished.
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
+    reviewer: user.is_reviewer === true, // may open the cut-off review page
   })),
 
   // Seniors only. Saves the department, which decides which questions come next.
@@ -85,6 +86,16 @@ export const api = {
     matchesDepartment: r.matches_department,
   }), orNull(null)),
 
+  // The cut-off review page. The backend refuses anyone who is not a reviewer.
+  review: {
+    list: (status) => request(`/review/cutoffs?status=${status}`),
+    courses: (universityId) => request(`/review/universities/${universityId}/courses`).then((d) => d.courses),
+    approveAll: (ids) => request('/review/approve-all', { method: 'POST', body: { ids } }),
+    decide: (id, action, courseUniversityId) => request(`/review/cutoffs/${id}/${action}`, {
+      method: 'POST', body: courseUniversityId ? { course_university_id: courseUniversityId } : undefined,
+    }),
+  },
+
   courses: (track) => request('/courses').then((d) => d.courses
     .map((c) => ({ ...c, track: low(c.primary_track) }))
     .filter((c) => !track || c.track === track)),
@@ -96,12 +107,18 @@ export const api = {
     ]);
     return {
       name: c.name, track: low(c.primary_track), description: c.description,
-      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements,
+      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements, salary: c.salary_range,
       universities: u.universities.map((x) => ({
         name: x.name, state: x.state, type: x.type, session: x.cutoff_session,
         // Only numbers we approved are shown as verified.
         verified: x.cutoff_status === 'approved' && x.aggregate_cutoff !== null,
-        score: x.aggregate_cutoff,
+        score: x.aggregate_cutoff, updated: x.cutoff_updated_at,
+        // JAMB marks. The backend only sends ones we approved.
+        utme: x.utme_cutoff, postUtme: x.post_utme_cutoff, utmeSession: x.utme_session,
+        utmeUpdated: x.utme_updated_at, utmeGeneral: x.utme_is_general,
+        utmeUrl: x.utme_source_url, scoreUrl: x.cutoff_source_url, // the official pages
+        utmeMissing: x.utme_missing, scoreMissing: x.aggregate_missing, // why there is no score
+        courseName: x.localized_course_name, // what this university calls the course
       })),
     };
   },

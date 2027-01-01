@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { Button, Card, ErrorView, LoadingView, Logo } from '../components/ui.jsx';
 import CourseList from '../components/CourseList.jsx';
+import CourseSearch from '../components/CourseSearch.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { TRACKS } from '../config/settings.js';
 
@@ -38,12 +39,14 @@ export default function Home() {
     <div className="stack">
       {bar}
       <h1 className="title">Hi, {name}</h1>
-      <div className="seg" role="tablist" aria-label="Tracks">
-        {TRACKS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={active === t.key} className={active === t.key ? 'on' : ''} onClick={() => setPicked(t.key)}>{t.label}</button>
-        ))}
-      </div>
-      <CourseList track={active} />
+      <CourseSearch>
+        <div className="seg" role="tablist" aria-label="Tracks">
+          {TRACKS.map((t) => (
+            <button key={t.key} role="tab" aria-selected={active === t.key} className={active === t.key ? 'on' : ''} onClick={() => setPicked(t.key)}>{t.label}</button>
+          ))}
+        </div>
+        <CourseList track={active} />
+      </CourseSearch>
     </div>
   );
 }

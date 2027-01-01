@@ -21,6 +21,10 @@ export default function CloseCall() {
       await api.choose(pick);
       navigate('/result', { replace: true });
     } catch (e) {
+      if (e.status === 403) { // already saved, for example when the network dropped just after the first tap
+        navigate('/result', { replace: true });
+        return;
+      }
       setError(e);
       setBusy(false);
     }

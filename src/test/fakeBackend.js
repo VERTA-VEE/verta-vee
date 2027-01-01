@@ -1,7 +1,7 @@
 // A tiny pretend backend for the tests. It answers fetch() the way the real API does,
 // so the tests check the screens and client.js together, without the internet.
 const COURSES = [
-  { id: 1, name: 'Medicine & Surgery', primary_track: 'Science' },
+  { id: 1, name: 'Medicine & Surgery', primary_track: 'Science', description: 'Training to be a doctor.' },
   { id: 2, name: 'Law', primary_track: 'Arts' },
   { id: 3, name: 'Philosophy', primary_track: 'Arts' },
 ];
@@ -40,10 +40,13 @@ export function startFakeBackend({ login = 401, tie = false } = {}) {
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];
     if (path === '/courses') return [200, { courses: COURSES }];
-    if (path === '/courses/2') return [200, COURSES[1]];
+    if (path === '/courses/2') return [200, { ...COURSES[1], salary_range: '₦2M - ₦30M / year' }];
+    if (path === '/courses/3') return [200, { ...COURSES[2], salary_range: null }];
     if (path === '/courses/2/universities') return [200, { universities: [
-      { name: 'University of Lagos (UNILAG)', state: 'Lagos', type: 'Federal' },
-      { name: 'A University We Have Not Checked', state: 'Oyo', type: 'Private' },
+      { name: 'University of Lagos (UNILAG)', state: 'Lagos', type: 'Federal', localized_course_name: 'Common and Islamic Law',
+        aggregate_cutoff: 75, cutoff_session: '2026/2027', cutoff_status: 'approved', cutoff_updated_at: '2026-11-25T23:30:00.000Z' },
+      { name: 'A University We Have Not Checked', state: 'Oyo', type: 'Private', localized_course_name: 'LAW',
+        aggregate_cutoff: 60, cutoff_session: '2026/2027', cutoff_status: 'pending', cutoff_updated_at: '2026-12-01T10:00:00.000Z' },
     ] }];
     return [404, { error: `No fake answer for ${method} ${path}` }];
   };

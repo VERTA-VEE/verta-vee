@@ -9,5 +9,9 @@ export const TRACKS = [
 
 export const trackLabel = (key) => TRACKS.find((t) => t.key === key)?.label ?? key;
 
+// TO CONFIRM: where the salary figures come from, and their date, for example 'Jobberman, March 2026'.
+// While this is empty, the course page only says the figure is an estimate.
+export const SALARY_SOURCE = '';
+
 // TO CONFIRM with the team (the spec marks this as undecided).
 export const MIN_PASSWORD_LENGTH = 8;

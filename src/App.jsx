@@ -12,6 +12,7 @@ import Result from './pages/Result.jsx';
 import Home from './pages/Home.jsx';
 import CourseDetail from './pages/CourseDetail.jsx';
 import Account from './pages/Account.jsx';
+import Review from './pages/Review.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function RequireAuth({ children }) {
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/result" element={<Result />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/review" element={<Review />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

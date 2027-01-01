@@ -4,6 +4,7 @@ import { Button, Card } from '../components/ui.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../hooks/useTheme.js';
+import { useFetch } from '../hooks/useFetch.js';
 
 const THEMES = [['night', 'Night'], ['day', 'Day'], ['system', 'My device']];
 
@@ -11,6 +12,7 @@ export default function Account() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { pref, setPref } = useTheme();
+  const { data: me } = useFetch(api.me); // only used to know if this is a reviewer
   return (
     <div className="stack settings">
       <h1 className="title">Account</h1>
@@ -25,6 +27,13 @@ export default function Account() {
           </div>
         </Card>
       </section>
+
+      {me?.reviewer && (
+        <section className="stack" aria-labelledby="s-team">
+          <h2 id="s-team">Verta team</h2>
+          <Link className="row-card" to="/review"><b>Check cut-off marks</b></Link>
+        </section>
+      )}
 
       <section className="stack" aria-labelledby="s-look">
         <h2 id="s-look">Appearance</h2>
