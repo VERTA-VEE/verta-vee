@@ -151,7 +151,7 @@ export default function Review() {
 
   return (
     <div className="stack">
-      <BackBar title="Account" to="/account" />
+      <BackBar title="Settings" to="/settings" />
       <h1 className="title">Check cut-off marks</h1>
       <p className="muted">Open the school’s page, compare the number, then approve it. Students only see marks you approve.</p>
       <div className="seg" role="tablist" aria-label="Marks">

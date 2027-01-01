@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Logo } from './ui.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useOnline } from '../hooks/useOnline.js';
@@ -7,10 +8,10 @@ import { useOnline } from '../hooks/useOnline.js';
 const LINKS = [
   { to: '/home', label: 'Home' },
   { to: '/result', label: 'Result' },
-  { to: '/account', label: 'Account' },
+  { to: '/profile', label: 'Profile' },
 ];
 
-// Wraps logged-in pages: top menu on desktop, bottom tab bar on phones.
+// Wraps logged-in pages: menu at the top on desktop, and in a bottom tab bar on phones.
 export default function Layout() {
   const online = useOnline();
   const { user } = useAuth();
@@ -23,7 +24,10 @@ export default function Layout() {
         <nav aria-label="Main">
           {LINKS.map((l) => <NavLink key={l.to} to={l.to}>{l.label}</NavLink>)}
         </nav>
-        <Link to="/account" aria-label="Your profile and settings"><Avatar user={user} size={42} /></Link>
+        <div className="top-actions">
+          <ThemeToggle />
+          <Link to="/profile" aria-label="Your profile"><Avatar user={user} size={42} /></Link>
+        </div>
       </header>
       <main key={pathname} className="page has-tabs"><Outlet /></main>
       <nav className="tabbar" aria-label="Main">

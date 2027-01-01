@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { Button, Card, ErrorView, LoadingView, ProgressBar, StateView } from '../components/ui.jsx';
+import Departments from '../components/Departments.jsx';
 import GroupResult from './GroupResult.jsx';
 import { TRACKS, trackLabel } from '../config/settings.js';
 
@@ -16,6 +17,17 @@ export default function Result() {
   }
 
   if (r.test === 'groups') return <GroupResult result={r} />; // the new senior result
+
+  if (r.nothingStoodOut) { // a junior who rated everything 1
+    return (
+      <div className="stack">
+        <h1 className="title">Nothing stood out yet, and that’s okay.</h1>
+        <p className="muted">You’re still finding out what you enjoy. Look through the three departments and see what makes you curious.</p>
+        <Departments />
+        <p className="tiny muted">Saved to your account.</p>
+      </div>
+    );
+  }
 
   // Everything below is the department result for juniors. A few seniors finished
   // before the new test existed, and they keep their old result without the comparison.

@@ -50,7 +50,7 @@ ul, ol { margin: 0; padding: 0; }
 
 /* ---------- Page frame ---------- */
 .page { max-width: 480px; margin: 0 auto; padding: 24px; min-height: 100dvh; display: flex; flex-direction: column; gap: 16px; }
-.page.has-tabs { padding-bottom: 96px; }
+.page.has-tabs { padding-bottom: 96px; min-height: calc(100dvh - 64px); }
 .narrow { max-width: 480px; }
 
 /* ---------- Buttons ---------- */
@@ -132,7 +132,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .send { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--grad); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; } .send:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ---------- Navigation ---------- */
-.topnav { display: none; }
+.topnav { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px 0; } .topnav nav { display: none; }
+.top-actions { display: flex; align-items: center; gap: 10px; } .top-actions a { display: flex; text-decoration: none; }
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; height: 64px; background: var(--bg); border-top: 2px solid var(--line); display: flex; z-index: 5; }
 .tabbar a { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--muted); font-weight: 600; font-size: 12px; text-decoration: none; }
 .tabbar a.active, .topnav a.active { color: var(--text); font-weight: 800; }
@@ -140,7 +141,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* ---------- Desktop layout (wider than a tablet) ---------- */
 @media (min-width: 900px) {
   .page { max-width: 1040px; padding: 32px 40px; } .page.narrow { max-width: 520px; } .page.has-tabs { padding-bottom: 40px; }
-  .topnav { display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 64px; border-bottom: 2px solid var(--line); }
+  .topnav { padding: 0 40px; height: 64px; border-bottom: 2px solid var(--line); }
   .topnav nav { display: flex; gap: 26px; } .topnav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; }
   .tabbar { display: none; }
   .grid { grid-template-columns: repeat(3, 1fr); }
@@ -159,7 +160,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (max-width: 899px) { .desk-only { display: none !important; } }
 @media (min-width: 900px) { .mobile-only { display: none !important; } }
 .btn-sm { width: auto; min-height: 40px; padding: 0 18px; font-size: 13px; }
-.mobilebar { display: flex; justify-content: space-between; align-items: center; }
 .chip { display: inline-flex; align-self: flex-start; border: 2px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
 
 /* ---------- Sign up / Log in ---------- */
@@ -172,8 +172,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .quiz .statement { margin-top: 8px; }
 
 @media (min-width: 900px) {
-  .mobilebar { display: none; }
-  .topnav { justify-content: space-between; } .topnav nav { position: absolute; left: 50%; transform: translateX(-50%); }
+  .topnav nav { position: absolute; left: 50%; transform: translateX(-50%); }
   .topnav { position: relative; }
   /* Sign up / Log in: split screen */
   .auth { display: grid; grid-template-columns: 380px 1fr; }
@@ -201,6 +200,13 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .logo-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--grad); display: inline-block; flex: none; }
 .avatar { border-radius: 50%; object-fit: cover; background: var(--grad); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink); flex: none; overflow: hidden; }
 .theme-toggle { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+/* pages without the menu: the button sits in the corner, and the first line leaves room for it */
+.with-toggle { position: relative; } .corner { position: absolute; top: 14px; right: 24px; z-index: 3; } .with-toggle:has(.backbar) .corner { top: 22px; }
+.theme-toggle { flex: none; }
+@media (max-width: 359px) { .lp .lp-nav { padding: 14px 12px; gap: 6px; } .lp .lp-actions { gap: 6px; } .lp .lp-actions .btn-sm { padding: 0 10px; white-space: nowrap; } }
+@media (max-width: 1040px) {
+  .with-toggle .backbar, .with-toggle .skeletons, .with-toggle .page > .title:first-of-type, .with-toggle .quiz > .row-between:first-child { padding-right: 56px; }
+}
 .btn-dark { background: var(--ink); color: #fff; border: 2px solid var(--ink); }
 .btn-dark:disabled { background: var(--card); color: var(--muted); border-color: var(--line); }
 
@@ -268,7 +274,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* ---------- Settings, Scholar ---------- */
 .settings h2 { font-size: 16px; }
-.profile-edit { display: flex; gap: 16px; align-items: center; } .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-name { font-size: 20px; } .see-all { font-size: 14px; font-weight: 600; } .profile-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .info-rows { display: flex; flex-direction: column; gap: 8px; font-size: 14px; } .info-rows div { display: flex; justify-content: space-between; gap: 12px; } .info-rows b { word-break: break-all; text-align: right; }
 .soon-inline { font-size: 11px; font-weight: 800; border-radius: 99px; padding: 4px 12px; background: var(--ink); color: #fff; flex: none; }
 .plan-pick { display: flex; gap: 10px; } .plan-pick .option { flex: 1; } .plan-pick .option b { font-size: 20px; }
@@ -324,6 +330,10 @@ body, .card, .btn-ghost, .lp-nav { transition: background-color .3s ease, color 
   .lp.reveal-on .reveal { opacity: 1 !important; transform: none !important; }
   .lp-copy > *, .skyline g, .page, .grid > * { animation: none !important; }
 }
+
+button.row-card { width: 100%; font: 700 15px Poppins, sans-serif; text-align: left; cursor: pointer; }
+.help-email { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .help-email a { overflow-wrap: anywhere; }
+.copy { min-height: 32px; padding: 0 14px; border-radius: 99px; border: 2px solid var(--ghost-line); background: none; color: var(--text); font: 600 12px Poppins, sans-serif; cursor: pointer; }
 
 /* Show password button */
 .linklike { background: none; border: 0; padding: 8px 0 0; color: var(--muted); font: 600 12px inherit; cursor: pointer; }

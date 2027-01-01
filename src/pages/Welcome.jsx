@@ -7,7 +7,7 @@ import Skyline from '../components/Skyline.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { LAUNCH_AT, LAUNCH_GATE } from '../config/launch.js';
+import { LAUNCH_AT, LAUNCH_GATE, LAUNCH_TEXT } from '../config/launch.js';
 import { useReveal } from '../hooks/useReveal.js';
 import { FAQ, INTERESTS, STEPS } from '../content/landing.js';
 
@@ -54,7 +54,7 @@ export default function Welcome() {
         <div className="lp-actions">
           <ThemeToggle />
           {user ? (
-            <Link to="/account" aria-label="Your profile and settings"><Avatar user={user} size={42} /></Link>
+            <Link to="/profile" aria-label="Your profile"><Avatar user={user} size={42} /></Link>
           ) : (
             <>
               <Link className="btn btn-ghost btn-sm" to="/login">Sign in</Link>
@@ -69,6 +69,7 @@ export default function Welcome() {
           <div className="stars" aria-hidden="true" style={{ boxShadow: STAR_POINTS.map(([x, y]) => `${x}px ${y}px 0 var(--star)`).join(',') }} />
           <div className="lp-hero-inner">
             <div className="lp-copy">
+              {LAUNCH_TEXT && <p className="eyebrow">{LAUNCH_TEXT}</p>}
               <span className="lp-chip">Free diagnostic for every student</span>
               <h1>Don’t just pick a course. <span className="plan-word">Plan it.</span></h1>
               <p>Verta turns what you enjoy into areas and courses to explore.</p>

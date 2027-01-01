@@ -67,7 +67,7 @@ export default function Assessment() {
       const res = await api.submit({
         answers: flat.map((x) => (x.options ? { questionId: x.id, optionId: answers[x.id] } : { questionId: x.id, rating: answers[x.id] })),
       });
-      if (res.status === 'close_call') navigate('/assessment/close-call', { state: { options: res.options }, replace: true });
+      if (res.status === 'close_call') navigate('/assessment/close-call', { state: { options: res.options, nothingStoodOut: res.nothingStoodOut }, replace: true });
       else navigate('/result', { replace: true });
     } catch (e) {
       if (e.status === 403) { // already finished, maybe on another phone or tab

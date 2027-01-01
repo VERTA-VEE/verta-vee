@@ -10,7 +10,7 @@ const GROUPS = ['Law and society', 'Languages', 'Media', 'History'].map((name, i
 }));
 const items = (from, n) => Array.from({ length: n }, (_, i) => ({ id: from + i, item_text: `Activity ${from + i}` }));
 
-export function startFakeBackend({ login = 401, tie = false } = {}) {
+export function startFakeBackend({ login = 401, tie = false, nothing = false } = {}) {
   const account = { level: null, department: null, assessment_locked: false };
   const calls = []; // every request, so a test can check what was sent
   let result = null;
@@ -21,6 +21,11 @@ export function startFakeBackend({ login = 401, tie = false } = {}) {
       return [201, { token: 'test-token', user: { id: 1, full_name: body.full_name, email: body.email, level: body.level } }];
     }
     if (path === '/auth/login') return [login, { message: 'From the server' }];
+    if (path === '/auth/me' && method === 'PATCH') return [200, { user: { id: 1, full_name: body.full_name } }];
+    if (path === '/auth/password') {
+      return body.current_password === 'password123' ? [200, { message: 'Password changed' }]
+        : [400, { code: 'WRONG_PASSWORD', message: 'Your current password is not right' }];
+    }
     if (path === '/auth/me') return [200, { user: account }];
     if (path === '/aptitude/department') { account.department = body.department; return [200, { department: body.department }]; }
     if (path === '/aptitude/items') {
@@ -31,11 +36,17 @@ export function startFakeBackend({ login = 401, tie = false } = {}) {
       return [200, { test: 'tracks', sections: ['Science', 'Commercial', 'Arts'].map((track, i) => ({ track, items: items(1 + i * 2, 2) })) }];
     }
     if (path === '/aptitude/submit-ratings') {
+      if (nothing && !body.chosen_track) return [200, { tie: true, tied_tracks: ['Science', 'Commercial', 'Arts'], scores: { Science: 0, Commercial: 0, Arts: 0 } }];
       if (tie && !body.chosen_track) return [200, { tie: true, tied_tracks: ['Science', 'Arts'], scores: {} }];
       account.assessment_locked = true;
       result = account.department === 'Arts'
         ? { test: 'groups', department: 'Arts', groups: GROUPS, recommended_track: 'Arts', matches_department: true, scores: {} }
         : { test: 'tracks', recommended_track: 'Science', scores: { Science: 80, Commercial: 30, Arts: 20 }, department: null, matches_department: null };
+      if (nothing) result = { ...result, recommended_track: body.chosen_track, scores: { Science: 0, Commercial: 0, Arts: 0 } };
+      if (result.test === 'tracks') {
+        Object.assign(account, { recommended_track: result.recommended_track, science_score: result.scores.Science.toFixed(2),
+          commercial_score: result.scores.Commercial.toFixed(2), arts_score: result.scores.Arts.toFixed(2) }); // text, like the real one
+      }
       return [200, { tie: false, ...result }];
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];

@@ -1,3 +1,4 @@
+import HelpEmail from '../components/HelpEmail.jsx';
 import { BackBar } from '../components/ui.jsx';
 
 export default function Terms() {
@@ -15,7 +16,7 @@ export default function Terms() {
         <li>We keep your name, email, level, department and assessment result.</li>
         <li>Your password is stored in protected form only.</li>
         <li>Olu messages go to an AI service. We don’t save the chat.</li>
-        <li>Questions or data removal: afolabiprecious099@gmail.com</li>
+        <li>Questions or data removal: <HelpEmail /></li>
       </ul>
     </main>
   );

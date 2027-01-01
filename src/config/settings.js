@@ -13,5 +13,8 @@ export const trackLabel = (key) => TRACKS.find((t) => t.key === key)?.label ?? k
 // While this is empty, the course page only says the figure is an estimate.
 export const SALARY_SOURCE = '';
 
+// Where students write for help. Shown on Settings, Log in and Terms.
+export const HELP_EMAIL = 'afolabiprecious099@gmail.com';
+
 // TO CONFIRM with the team (the spec marks this as undecided).
 export const MIN_PASSWORD_LENGTH = 8;

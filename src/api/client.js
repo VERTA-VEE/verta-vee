@@ -28,6 +28,10 @@ const cap = (t) => t && t[0].toUpperCase() + t.slice(1);   // "science" -> "Scie
 const session = ({ token, user }) => ({ token, user: { ...user, fullName: user.full_name } });
 const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; throw e; };
 
+// True when a junior rated every activity 1, so no department stands out.
+// Before the test is taken the scores are null, and that is not the same as 0.
+const allZero = (scores) => scores.length > 0 && scores.every((s) => s !== null && s !== undefined && Number(s) === 0);
+
 // Sends the ratings. If tracks are close, keep them so the student's choice can be sent with them.
 async function rate(body) {
   const data = await request('/aptitude/submit-ratings', { method: 'POST', body });
@@ -36,7 +40,7 @@ async function rate(body) {
     return { status: 'done' };
   }
   sessionStorage.setItem('verta_pending', JSON.stringify(body));
-  return { status: 'close_call', options: data.tied_tracks.map(low) };
+  return { status: 'close_call', options: data.tied_tracks.map(low), nothingStoodOut: allZero(Object.values(data.scores)) };
 }
 
 export const api = {
@@ -51,6 +55,8 @@ export const api = {
     level: user.level, department: low(user.department), finished: user.assessment_locked,
     reviewer: user.is_reviewer === true, // may open the cut-off review page
   })),
+  changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
+  changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
 
   // Seniors only. Saves the department, which decides which questions come next.
   setDepartment: (department) => request('/aptitude/department', { method: 'POST', body: { department: cap(department) } }),
@@ -81,6 +87,7 @@ export const api = {
   } : {
     test: 'tracks',
     track: low(r.recommended_track),
+    nothingStoodOut: allZero(Object.values(r.scores)) && !r.department, // juniors only
     scores: Object.fromEntries(Object.entries(r.scores).map(([k, v]) => [low(k), Math.round(v)])),
     department: low(r.department),
     matchesDepartment: r.matches_department,

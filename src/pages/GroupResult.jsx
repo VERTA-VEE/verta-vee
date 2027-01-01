@@ -6,9 +6,9 @@ const TOP = 3; // how many groups are shown large
 
 const courseCount = (n) => `${n} ${n === 1 ? 'course' : 'courses'}`;
 
-// One course group. <details> is the browser's own open and close box: tapping the
+// One course group. Profile shows these too. <details> is the browser's own open and close box: tapping the
 // <summary> shows or hides the rest, so we need no extra code and it works with a keyboard.
-function Group({ group, large, startOpen }) {
+export function Group({ group, large, startOpen }) {
   return (
     <details className={`group${large ? ' group-large' : ''}`} open={startOpen}>
       <summary>

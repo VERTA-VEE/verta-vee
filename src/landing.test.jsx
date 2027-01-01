@@ -14,8 +14,9 @@ test('landing page shows the main message and switches theme', async () => {
     </MemoryRouter>
   );
   expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Plan it.');
-  await user.click(screen.getByRole('button', { name: 'Switch to Day theme' }));
+  expect(screen.getByText('Launching January 2027')).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Switch to light' }));
   expect(document.documentElement.dataset.theme).toBe('day');
-  await user.click(screen.getByRole('button', { name: 'Switch to Night theme' }));
+  await user.click(screen.getByRole('button', { name: 'Switch to dark' }));
   expect(document.documentElement.dataset.theme).toBe('night');
 });

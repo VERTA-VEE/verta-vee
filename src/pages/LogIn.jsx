@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BackBar, Banner, Button, Field, WakingNote } from '../components/ui.jsx';
+import HelpEmail from '../components/HelpEmail.jsx';
 import AuthShell from '../components/AuthShell.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -52,7 +53,7 @@ export default function LogIn() {
         <WakingNote show={slow} />
         <p className="center muted tiny">New to Verta? <Link to="/signup">Create an account</Link></p>
       </form>
-      <p className="center tiny muted">Forgot your password? Email afolabiprecious099@gmail.com.</p>
+      <div className="center tiny muted">Forgot your password? Email us: <HelpEmail /></div>
     </AuthShell>
   );
 }

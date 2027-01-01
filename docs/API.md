@@ -42,6 +42,13 @@ Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign u
 ```
 **Scores here are text, not numbers.** Use `Number(score)`. Before the assessment, the scores and recommended_track are `null`.
 
+## Change name: PATCH /api/auth/me (login needed)
+Send `{ "full_name": "Ada Okafor" }`. Get (200) `{ "user": { "id": 1, "full_name": "Ada Okafor" } }`. 400 if it is empty or over 150 characters.
+
+## Change password: POST /api/auth/password (login needed)
+Send `{ "current_password": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed" }`.
+A wrong current password gives 400 with `"code": "WRONG_PASSWORD"`, not 401, because 401 means the login itself ended. After 10 failed tries in 15 minutes you get 429.
+
 ## Department: POST /api/aptitude/department (login needed, seniors only)
 Send `{ "department": "Arts" }` before asking for the questions. It can be changed until the test is finished.
 

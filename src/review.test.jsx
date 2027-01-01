@@ -44,9 +44,9 @@ afterEach(() => { cleanup(); sessionStorage.clear(); });
 const open = (path) => render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 const card = (text) => screen.getByText(text).closest('.review-mark');
 
-test('a reviewer opens the page from Account, sees crawler problems and approves a mark', async () => {
+test('a reviewer opens the page from Settings, sees crawler problems and approves a mark', async () => {
   const user = userEvent.setup();
-  open('/account');
+  open('/settings');
   await user.click(await screen.findByRole('link', { name: 'Check cut-off marks' }));
   await screen.findByText('79.125 / 100');
   expect(screen.getByText(/status 404/)).toBeTruthy();
@@ -76,8 +76,8 @@ test('the page says when the crawler has stopped', async () => {
 
 test('a student sees no link and cannot open the page', async () => {
   reviewer = false;
-  open('/account');
-  await screen.findByText('Profile');
+  open('/settings');
+  await screen.findByRole('heading', { name: 'Settings' });
   expect(screen.queryByText('Check cut-off marks')).toBeNull();
   cleanup();
   open('/review');

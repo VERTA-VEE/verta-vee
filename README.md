@@ -31,7 +31,7 @@ src/
   App.jsx             all the routes (pages)
   styles.css          colours and look. Colours are at the top
   config/settings.js  department names on screen, minimum password length
-  config/launch.js    launch date, and a switch that closes sign up until then (off)
+  config/launch.js    launch wording and date, and a switch that closes sign up until then (off)
   content/landing.js  words on the landing page
   api/client.js       every call to the backend, in one place
   components/         shared pieces: buttons, fields, loading and error screens

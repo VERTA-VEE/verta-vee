@@ -1,5 +1,5 @@
 import { useCountdown } from '../hooks/useCountdown.js';
-import { LAUNCH_AT } from '../config/launch.js';
+import { LAUNCH_AT, LAUNCH_TEXT } from '../config/launch.js';
 
 const two = (n) => String(n).padStart(2, '0');
 const UNITS = [['days', 'DAYS', '#ffd84d'], ['hours', 'HOURS', '#3ddc84'], ['minutes', 'MINUTES', '#ff6b9d'], ['seconds', 'SECONDS', '#ffffff']];
@@ -11,7 +11,7 @@ export default function LaunchCountdown() {
     ? new Intl.DateTimeFormat('en-NG', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Lagos' }).format(new Date(LAUNCH_AT)) + ' (Nigeria time)'
     : null;
 
-  if (!t.valid) return <p className="launch-date">The launch date will be announced soon.</p>;
+  if (!t.valid) return <p className="launch-date">{LAUNCH_TEXT || 'The launch date will be announced soon.'}</p>;
   if (t.live) return <p className="launch-live">Verta is live! Find your path today.</p>;
   return (
     <>
