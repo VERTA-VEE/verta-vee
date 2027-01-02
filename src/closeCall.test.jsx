@@ -4,15 +4,16 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { loadAnswers, saveAnswers } from './utils/savedTest.js';
 import App from './App.jsx';
 
-afterEach(() => { cleanup(); sessionStorage.clear(); });
+afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); });
 
 test('a choice that was already saved opens the result', async () => {
   const user = userEvent.setup();
   sessionStorage.setItem('verta_token', 'test-token');
-  sessionStorage.setItem('verta_user', JSON.stringify({ fullName: 'Ada Obi' }));
-  sessionStorage.setItem('verta_pending', JSON.stringify({ ratings: [{ item_id: 1, rating: 3 }] }));
+  sessionStorage.setItem('verta_user', JSON.stringify({ id: 1, fullName: 'Ada Obi' }));
+  saveAnswers(1, { 1: 3 });
 
   let tries = 0;
   globalThis.fetch = async (url) => {
@@ -31,4 +32,5 @@ test('a choice that was already saved opens the result', async () => {
   await screen.findByText(/couldn’t save your choice/);
   await user.click(screen.getByRole('button', { name: 'Confirm my choice' }));
   await screen.findByText('Your best fit');
+  expect(loadAnswers(1)).toEqual({}); // finished, so this phone forgets the answers
 });

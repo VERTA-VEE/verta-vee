@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 export const Spinner = ({ size = 18 }) => (
   <span className="spinner" style={{ width: size, height: size }} aria-hidden="true" />
@@ -43,11 +44,22 @@ export const Banner = ({ children, tone = 'error' }) => (
 
 export const Card = ({ children, className = '', style }) => <div className={`card ${className}`} style={style}>{children}</div>;
 
-export function BackBar({ title, to }) {
+// Goes to "to", or to the page before this one. A page opened from a shared link has nothing before it
+// in Verta, so Back goes to Home, or to the landing page for a visitor.
+// A page opened in its own tab (closeTab) closes, which shows the tab the student came from.
+export function BackBar({ title, to, closeTab }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const first = useLocation().key === 'default'; // React Router's name for the first page opened
+  const back = () => {
+    if (to) return navigate(to);
+    if (!first) return navigate(-1);
+    if (closeTab) window.close(); // the browser ignores this if it did not open the tab for us
+    return navigate(user ? '/home' : '/', { replace: true });
+  };
   return (
     <div className="backbar">
-      <button className="back" aria-label="Back" onClick={() => (to ? navigate(to) : navigate(-1))}>
+      <button className="back" aria-label="Back" onClick={back}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
       </button>
       <span>{title}</span>

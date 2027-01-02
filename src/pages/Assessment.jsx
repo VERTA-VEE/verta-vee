@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
+import { clearAnswers, loadAnswers, saveAnswers } from '../utils/savedTest.js';
 import { trackLabel } from '../config/settings.js';
 import CourseList from '../components/CourseList.jsx';
 import { BackBar, Banner, Button, Card, ErrorView, LoadingView, Logo, ProgressBar, Spinner } from '../components/ui.jsx';
@@ -24,20 +26,29 @@ function NotReady({ department }) {
   );
 }
 
+// Asks for the account at the same time, because the test can only be taken once.
+async function loadTest() {
+  const questions = api.questions();
+  questions.catch(() => {}); // handled below, unless the student has already finished
+  const me = await api.me();
+  return me.finished ? { finished: true } : questions;
+}
+
 export default function Assessment() {
   const navigate = useNavigate();
-  const { data, loading, error, retry, slow } = useFetch(api.questions);
+  const { user } = useAuth();
+  const { data, loading, error, retry, slow } = useFetch(loadTest);
   const [idx, setIdx] = useState(0);
-  const [answers, setAnswers] = useState(() => JSON.parse(sessionStorage.getItem('verta_answers') || '{}'));
+  const [answers, setAnswers] = useState(() => loadAnswers(user.id));
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
   const flat = useMemo(
-    () => (data ? data.sections.flatMap((s) => s.questions) : []),
+    () => (data?.sections ? data.sections.flatMap((s) => s.questions) : []),
     [data]
   );
 
-  // If the page is refreshed, continue from the first unanswered question.
+  // If the student left and came back, continue from the first unanswered question.
   useEffect(() => {
     if (!flat.length) return;
     const first = flat.findIndex((q) => !answers[q.id]);
@@ -51,27 +62,35 @@ export default function Assessment() {
   if (error?.code === 'DEPARTMENT_NOT_READY') return <NotReady department={error.department} />;
   if (error) return <main className="page"><ErrorView error={error} retry={retry} /></main>;
 
+  if (data.finished) return <Navigate to="/result" replace />;
+
   const total = flat.length;
   const q = flat[idx];
 
   const rate = (r) => {
     const next = { ...answers, [q.id]: r };
     setAnswers(next);
-    sessionStorage.setItem('verta_answers', JSON.stringify(next));
+    saveAnswers(user.id, next);
+  };
+
+  const finish = () => {
+    clearAnswers(user.id); // saved on the account for good, so this phone can forget them
+    navigate('/result', { replace: true });
   };
 
   const submit = async () => {
     setSubmitError(null);
     setSubmitting(true);
+    // Only the questions on this page. A senior who changed department may have older answers saved too.
+    const mine = Object.fromEntries(flat.map((x) => [x.id, answers[x.id]]));
+    saveAnswers(user.id, mine);
     try {
-      const res = await api.submit({
-        answers: flat.map((x) => (x.options ? { questionId: x.id, optionId: answers[x.id] } : { questionId: x.id, rating: answers[x.id] })),
-      });
+      const res = await api.submit(mine);
       if (res.status === 'close_call') navigate('/assessment/close-call', { state: { options: res.options, nothingStoodOut: res.nothingStoodOut }, replace: true });
-      else navigate('/result', { replace: true });
+      else finish();
     } catch (e) {
       if (e.status === 403) { // already finished, maybe on another phone or tab
-        navigate('/result', { replace: true });
+        finish();
         return;
       }
       if (e.status === 400) retry(); // the questions changed since this page opened, so load them again

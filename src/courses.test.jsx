@@ -39,16 +39,16 @@ test('search puts name matches first, takes words in any order, and matches from
 test('a course page shows the salary estimate, the local course name and when an approved cut-off was updated', async () => {
   open('/courses/2');
   expect(await screen.findByText('₦2M - ₦30M / year')).toBeTruthy();
-  expect(screen.getByText(/rough estimate/)).toBeTruthy();
+  expect(screen.getByText(/rough estimate.*Source: Test source, 2026\./)).toBeTruthy();
   expect(screen.getByText('Common and Islamic Law')).toBeTruthy();
   expect(screen.getAllByText(/Last updated/).map((e) => e.textContent)).toEqual(['2026/2027 · Last updated 26 Nov 2026']); // Lagos time, approved only
   expect(screen.queryByText('LAW')).toBeNull(); // same name, different spelling
 });
 
-test('a course with no salary figure shows no salary box', async () => {
+test('a salary figure with no source is never shown', async () => {
   open('/courses/3');
   await screen.findByRole('heading', { name: 'Philosophy' });
-  expect(screen.queryByText('Estimated salary')).toBeNull();
+  expect(screen.queryByText(/salary|₦/i)).toBeNull();
 });
 
 test('a missing university name is never shown as a different one', () => {

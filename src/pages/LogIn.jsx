@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BackBar, Banner, Button, Field, WakingNote } from '../components/ui.jsx';
-import HelpEmail from '../components/HelpEmail.jsx';
 import AuthShell from '../components/AuthShell.jsx';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -45,6 +44,8 @@ export default function LogIn() {
       <div className="mobile-only"><BackBar title="Welcome back" to="/" /></div>
       <h1 className="title">Log in</h1>
       {location.state?.sessionEnded && <Banner tone="info">You’ve been logged out. Log in again to pick up where you left off.</Banner>}
+      {location.state?.passwordChanged && <Banner tone="info">Your password is changed. Log in with the new one.</Banner>}
+      {location.state?.accountDeleted && <Banner tone="info">Your account is deleted, with everything we saved about you.</Banner>}
       {error && <Banner>{problem(error)}</Banner>}
       <form className="stack" onSubmit={submit}>
         <Field label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" required />
@@ -53,7 +54,7 @@ export default function LogIn() {
         <WakingNote show={slow} />
         <p className="center muted tiny">New to Verta? <Link to="/signup">Create an account</Link></p>
       </form>
-      <div className="center tiny muted">Forgot your password? Email us: <HelpEmail /></div>
+      <p className="center tiny muted"><Link to="/forgot-password" state={{ email: form.email }}>Forgot your password?</Link></p>
     </AuthShell>
   );
 }

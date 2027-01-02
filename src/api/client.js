@@ -1,5 +1,6 @@
 // Talks to the real Verta backend and reshapes its answers into what the screens expect.
 import { ApiError } from './errors.js';
+import { PRIVACY_VERSION } from '../config/settings.js';
 
 const BASE = (import.meta.env.VITE_API_URL || 'https://verta-backend-96yg.onrender.com') + '/api';
 const low = (t) => t?.toLowerCase();                       // "Science" -> "science"
@@ -19,7 +20,10 @@ async function request(path, { method = 'GET', body } = {}) {
     throw new ApiError('Could not reach the server', 0);
   }
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) onSessionEnded();
+  // 401 means this login has ended, except on Log in, where it means a wrong password.
+  // A page can have several requests running, so only the first 401 for a login counts.
+  const stillCurrent = token && sessionStorage.getItem('verta_token') === token;
+  if (res.status === 401 && stillCurrent && path !== '/auth/login') onSessionEnded();
   if (!res.ok) throw new ApiError(data.message || data.error || 'Something went wrong', res.status, data.code, low(data.department));
   return data;
 }
@@ -32,14 +36,13 @@ const orNull = (fallback) => (e) => { if (e.status === 404) return fallback; thr
 // Before the test is taken the scores are null, and that is not the same as 0.
 const allZero = (scores) => scores.length > 0 && scores.every((s) => s !== null && s !== undefined && Number(s) === 0);
 
-// Sends the ratings. If tracks are close, keep them so the student's choice can be sent with them.
-async function rate(body) {
+// Sends every rating, { questionId: 1 to 5 }. If tracks are close, nothing is saved yet: send the
+// same answers again with the track the student chose.
+async function submit(answers, track) {
+  const body = { ratings: Object.entries(answers).map(([id, rating]) => ({ item_id: Number(id), rating })) };
+  if (track) body.chosen_track = cap(track);
   const data = await request('/aptitude/submit-ratings', { method: 'POST', body });
-  if (!data.tie) { // saved for good, so the answers kept on this device can go
-    ['verta_pending', 'verta_answers'].forEach((k) => sessionStorage.removeItem(k));
-    return { status: 'done' };
-  }
-  sessionStorage.setItem('verta_pending', JSON.stringify(body));
+  if (!data.tie) return { status: 'done' };
   return { status: 'close_call', options: data.tied_tracks.map(low), nothingStoodOut: allZero(Object.values(data.scores)) };
 }
 
@@ -47,16 +50,44 @@ export const api = {
   // The free server sleeps when nobody uses it. Calling it early wakes it while the student is still reading.
   wake: () => { fetch(BASE.replace(/\/api$/, '/')).catch(() => {}); },
 
-  signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true } }).then(session),
+  signup: (b) => request('/auth/signup', { method: 'POST', body: { full_name: b.fullName, email: b.email, password: b.password, level: b.level, accept_terms: true,
+    date_of_birth: b.born, privacy_version: PRIVACY_VERSION, consent_code: b.code } }).then(session),
   login: (b) => request('/auth/login', { method: 'POST', body: b }).then(session),
+
+  // A forgotten password. The first emails a link, the second saves the new password using that link.
+  forgotPassword: (email) => request('/auth/forgot', { method: 'POST', body: { email } }),
+  resetPassword: (token, next) => request('/auth/reset', { method: 'POST', body: { token, new_password: next } }),
 
   // The saved account: level, department and whether the test is already finished.
   me: () => request('/auth/me').then(({ user }) => ({
     level: user.level, department: low(user.department), finished: user.assessment_locked,
     reviewer: user.is_reviewer === true, // may open the cut-off review page
+    team: user.is_team === true, // may open the parent permission page
   })),
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
+  // Every older login ends. The answer has the new token that keeps this phone logged in.
   changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
+
+  // Deletes everything saved about this student, for good.
+  deleteAccount: (password) => request('/auth/delete', { method: 'POST', body: { password } }),
+
+  // A parent or guardian agreeing. The student uses ask and check, and the parent's private link uses open and answer.
+  consent: {
+    ask: (firstName, parentEmail) => request('/consent/ask', { method: 'POST', body: { first_name: firstName, parent_email: parentEmail } }),
+    check: (code) => request('/consent/check', { method: 'POST', body: { code } }),
+    open: (token) => request('/consent/open', { method: 'POST', body: { token } }),
+    refuse: (token) => request('/consent/answer', { method: 'POST', body: { token, agree: false } }),
+    agree: (token, b) => request('/consent/answer', { method: 'POST', body: {
+      token, agree: true, parent_name: b.name, relationship: b.relationship, is_adult_guardian: b.adult, accept_privacy: b.privacy, privacy_version: PRIVACY_VERSION } }),
+  },
+
+  // The parent permission page. The backend refuses anyone who is not on the team.
+  team: {
+    list: (q) => request(`/team/consents?q=${encodeURIComponent(q)}`),
+    makeCodes: (school, count) => request('/team/codes', { method: 'POST', body: { school, count, forms_signed: true } }),
+    cancelCodes: (school) => request('/team/codes/cancel', { method: 'POST', body: { school } }),
+    withdraw: (id) => request(`/team/consents/${id}`, { method: 'DELETE' }),
+  },
 
   // Seniors only. Saves the department, which decides which questions come next.
   setDepartment: (department) => request('/aptitude/department', { method: 'POST', body: { department: cap(department) } }),
@@ -72,10 +103,7 @@ export const api = {
     }
     return { sections: [{ name: 'What you enjoy', questions }] };
   },
-  submit: ({ answers }) => rate({
-    ratings: answers.map((a) => ({ item_id: a.questionId, rating: a.rating })),
-  }),
-  choose: (track) => rate({ ...JSON.parse(sessionStorage.getItem('verta_pending')), chosen_track: cap(track) }),
+  submit,
 
   // Two kinds of result. "groups" is the new senior test: course groups already in order.
   // "tracks" is for juniors.
@@ -114,7 +142,8 @@ export const api = {
     ]);
     return {
       name: c.name, track: low(c.primary_track), description: c.description,
-      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements, salary: c.salary_range,
+      jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements,
+      salary: c.salary_range, salarySource: c.salary_source,
       universities: u.universities.map((x) => ({
         name: x.name, state: x.state, type: x.type, session: x.cutoff_session,
         // Only numbers we approved are shown as verified.

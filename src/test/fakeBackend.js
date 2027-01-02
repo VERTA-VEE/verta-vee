@@ -8,9 +8,11 @@ const COURSES = [
 const GROUPS = ['Law and society', 'Languages', 'Media', 'History'].map((name, i) => ({
   id: i + 1, name, score: 90 - i * 10.4, rank: i + 1, courses: [{ id: i === 3 ? 3 : 2, name: i === 3 ? 'Philosophy' : 'Law' }],
 }));
+const TEAM_LIST = [{ id: 7, source: 'parent', student_first_name: 'Ada', parent_name: 'Ngozi Obi', parent_relationship: 'Mother', parent_email: 'ada@example.com',
+  privacy_version: '2027-01-01', created_at: '2027-01-02T23:30:00Z', used_at: '2027-01-03T10:00:00Z', student_name: 'Ife Obi', student_email: 'ada@example.com', same_email: true }];
 const items = (from, n) => Array.from({ length: n }, (_, i) => ({ id: from + i, item_text: `Activity ${from + i}` }));
 
-export function startFakeBackend({ login = 401, tie = false, nothing = false } = {}) {
+export function startFakeBackend({ login = 401, tie = false, nothing = false, forgot = [200, {}], ask = [201, { message: 'Email sent' }], emailed = true, team = false } = {}) {
   const account = { level: null, department: null, assessment_locked: false };
   const calls = []; // every request, so a test can check what was sent
   let result = null;
@@ -20,10 +22,19 @@ export function startFakeBackend({ login = 401, tie = false, nothing = false } =
       account.level = body.level;
       return [201, { token: 'test-token', user: { id: 1, full_name: body.full_name, email: body.email, level: body.level } }];
     }
-    if (path === '/auth/login') return [login, { message: 'From the server' }];
+    if (path === '/consent/ask') return ask;
+    if (path === '/consent/check') return body.code === 'GOOD-CODE' ? [200, { first_name: 'Ada' }] : [400, { code: 'BAD_CODE', message: 'Not right' }];
+    if (path === '/consent/open') return body.token === 'good' ? [200, { state: 'waiting', first_name: 'Ada' }] : [400, { code: 'LINK_ENDED', message: 'Ended' }];
+    if (path === '/consent/answer') return [200, body.agree ? { state: 'agreed', first_name: 'Ada', code: 'VT7K-4MQ2', emailed } : { state: 'refused' }];
+    if (path === '/auth/delete') return body.password === 'password123' ? [200, { message: 'Deleted' }] : [400, { code: 'WRONG_PASSWORD', message: 'Your password is not right' }];
+    if (path.startsWith('/team/consents?')) return team ? [200, { schools: [{ name: 'Queens College', codes: 3, used: 1 }], waiting: 1, limit: 200, old_sign_up_open: true, consents: TEAM_LIST }] : [403, { code: 'NOT_ON_TEAM', message: 'No' }];
+    if (path === '/team/codes') return [201, { school: body.school, codes: ['AAAA-2222', 'BBBB-3333'] }];
+    if (path === '/auth/login') return [login, { message: 'From the server', token: 'test-token', user: { id: 1, full_name: 'Ada Okafor', level: 'JSS' } }];
+    if (path === '/auth/forgot') return forgot;
+    if (path === '/auth/reset') return body.token === 'good' ? [200, { message: 'Password changed' }] : [400, { code: 'LINK_ENDED', message: 'Ended' }];
     if (path === '/auth/me' && method === 'PATCH') return [200, { user: { id: 1, full_name: body.full_name } }];
     if (path === '/auth/password') {
-      return body.current_password === 'password123' ? [200, { message: 'Password changed' }]
+      return body.current_password === 'password123' ? [200, { message: 'Password changed', token: 'new-token' }]
         : [400, { code: 'WRONG_PASSWORD', message: 'Your current password is not right' }];
     }
     if (path === '/auth/me') return [200, { user: account }];
@@ -51,8 +62,8 @@ export function startFakeBackend({ login = 401, tie = false, nothing = false } =
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];
     if (path === '/courses') return [200, { courses: COURSES }];
-    if (path === '/courses/2') return [200, { ...COURSES[1], salary_range: '₦2M - ₦30M / year' }];
-    if (path === '/courses/3') return [200, { ...COURSES[2], salary_range: null }];
+    if (path === '/courses/2') return [200, { ...COURSES[1], salary_range: '₦2M - ₦30M / year', salary_source: 'Test source, 2026' }];
+    if (path === '/courses/3') return [200, { ...COURSES[2], salary_range: '₦1M - ₦9M / year' }];
     if (path === '/courses/2/universities') return [200, { universities: [
       { name: 'University of Lagos (UNILAG)', state: 'Lagos', type: 'Federal', localized_course_name: 'Common and Islamic Law',
         aggregate_cutoff: 75, cutoff_session: '2026/2027', cutoff_status: 'approved', cutoff_updated_at: '2026-11-25T23:30:00.000Z' },

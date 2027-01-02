@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
-import { SALARY_SOURCE, trackLabel } from '../config/settings.js';
+import { trackLabel } from '../config/settings.js';
+import { setTitle } from '../config/titles.js';
 import { universitySite } from '../config/universitySites.js';
 import { ScoreHelp, UniversityScores } from '../components/Scores.jsx';
 import { otherName } from '../utils/courses.js';
@@ -27,6 +28,7 @@ export default function CourseDetail() {
   const navigate = useNavigate();
   const { data: c, loading, error, retry, slow } = useFetch(() => api.course(id), [id]);
   const [filter, setFilter] = useState('All');
+  useEffect(() => { if (c) setTitle(c.name); }, [c]);
 
   if (loading) return <LoadingView slow={slow} />;
   if (error?.status === 404) return <StateView icon="search" title="We can’t find that course" text="The link may be old. Let’s get you back." actionLabel="Back to Home" onAction={() => navigate('/home')} />;
@@ -45,11 +47,11 @@ export default function CourseDetail() {
         <div>JAMB subjects: {na(c.jambSubjects)}</div>
         <div>O Level: {na(c.oLevel)}</div>
       </Card>
-      {c.salary && ( // courses without a figure show nothing here
+      {c.salary && c.salarySource && ( // never a figure without its source. The switch is SALARY_SOURCE in Render
         <Card className="pad">
           <div className="tiny muted">Estimated salary</div>
           <b className="salary">{c.salary}</b>
-          <div className="tiny muted">A rough estimate. Real pay depends on the job, the place and experience.{SALARY_SOURCE && ` Source: ${SALARY_SOURCE}.`}</div>
+          <div className="tiny muted">A rough estimate. Real pay depends on the job, the place and experience. Source: {c.salarySource}.</div>
         </Card>
       )}
       </div>

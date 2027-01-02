@@ -1,29 +1,39 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import { clearAnswers, loadAnswers } from '../utils/savedTest.js';
 import { Banner, Button } from '../components/ui.jsx';
 import { TRACKS } from '../config/settings.js';
 
 export default function CloseCall() {
   const { state } = useLocation();
+  const { user } = useAuth();
+  const [answers] = useState(() => loadAnswers(user.id));
   const navigate = useNavigate();
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  if (!state?.options) return <Navigate to="/assessment/intro" replace />;
+  // No answers here means this screen belongs to another student, or to a test that is already finished.
+  if (!state?.options || !Object.keys(answers).length) return <Navigate to="/assessment/intro" replace />;
   const open = state.nothingStoodOut; // every activity was rated 1, so nothing fits "almost equally"
   const options = TRACKS.filter((t) => state.options.includes(t.key));
+
+  const finish = () => {
+    clearAnswers(user.id);
+    navigate('/result', { replace: true });
+  };
 
   const confirm = async () => {
     setBusy(true);
     setError(null);
     try {
-      await api.choose(pick);
-      navigate('/result', { replace: true });
+      await api.submit(answers, pick);
+      finish();
     } catch (e) {
       if (e.status === 403) { // already saved, for example when the network dropped just after the first tap
-        navigate('/result', { replace: true });
+        finish();
         return;
       }
       setError(e);

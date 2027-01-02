@@ -6,12 +6,12 @@ import { MIN_PASSWORD_LENGTH } from '../config/settings.js';
 
 const explain = (e) => {
   if (e.status === 0) return 'We couldn’t reach Verta. Check your connection and try again.';
-  return [400, 429].includes(e.status) ? e.message : 'We couldn’t save that. Please try again.'; // 400 and 429 say what to change
+  return [400, 403, 429].includes(e.status) ? e.message : 'We couldn’t save that. Please try again.'; // these say what to change
 };
 
 // The part both forms share: saving, the error message and the two buttons.
 // check() looks at what was typed, and returns false to stop before anything is sent.
-function EditForm({ label, check, save, children, onCancel }) {
+function EditForm({ label, check, save, children, onCancel, action = 'Save', busyText = 'Saving…' }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const slow = useSlow(busy);
@@ -34,7 +34,7 @@ function EditForm({ label, check, save, children, onCancel }) {
       {error && <Banner>{error}</Banner>}
       {children}
       <div className="profile-actions">
-        <Button type="submit" className="btn-sm" loading={busy} loadingText="Saving…">Save</Button>
+        <Button type="submit" className="btn-sm" loading={busy} loadingText={busyText}>{action}</Button>
         <Button type="button" variant="ghost" className="btn-sm" disabled={busy} onClick={onCancel}>Cancel</Button>
       </div>
       <WakingNote show={slow} />
@@ -68,11 +68,28 @@ export function PasswordForm({ onSaved, onCancel }) {
     setProblems(p);
     return !p.current && !p.next;
   };
-  const save = async () => { await api.changePassword(current, next); onSaved(); };
+  const save = async () => onSaved(await api.changePassword(current, next));
   return (
     <EditForm label="Change password" check={check} save={save} onCancel={onCancel}>
       <Field label="Current password" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} error={problems.current} autoComplete="current-password" autoFocus />
       <Field label="New password" type="password" value={next} onChange={(e) => setNext(e.target.value)} error={problems.next} autoComplete="new-password" />
+    </EditForm>
+  );
+}
+
+export function DeleteForm({ onDeleted, onCancel }) {
+  const [password, setPassword] = useState('');
+  const [problem, setProblem] = useState('');
+  const check = () => {
+    setProblem(password ? '' : 'Type your password first.');
+    return Boolean(password);
+  };
+  const save = async () => { await api.deleteAccount(password); onDeleted(); };
+  return (
+    <EditForm label="Delete my account" check={check} save={save} onCancel={onCancel} action="Delete for good" busyText="Deleting…">
+      <h2>Delete your account?</h2>
+      <p>This deletes your details, your result, and your parent’s or guardian’s permission. It cannot be undone.</p>
+      <Field label="Your password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} error={problem} autoComplete="current-password" autoFocus />
     </EditForm>
   );
 }

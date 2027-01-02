@@ -9,7 +9,7 @@ import { startFakeBackend } from './test/fakeBackend.js';
 
 let user;
 beforeEach(() => { user = userEvent.setup(); });
-afterEach(() => { cleanup(); sessionStorage.clear(); });
+afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); });
 
 const show = (entry) => render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
@@ -19,7 +19,7 @@ async function openAs(level, entry, department) {
   await send('/auth/signup', { full_name: 'Ada Okafor', email: 'ada@example.com', level });
   if (department) await send('/aptitude/department', { department });
   sessionStorage.setItem('verta_token', 'test-token');
-  sessionStorage.setItem('verta_user', JSON.stringify({ fullName: 'Ada Okafor', email: 'ada@example.com', level }));
+  sessionStorage.setItem('verta_user', JSON.stringify({ id: 1, fullName: 'Ada Okafor', email: 'ada@example.com', level }));
   show(entry);
 }
 
@@ -52,7 +52,8 @@ test('a wrong current password is explained and does not log the student out', a
   await user.clear(form.getByLabelText('Current password'));
   await user.type(form.getByLabelText('Current password'), 'password123');
   await user.click(form.getByRole('button', { name: 'Save' }));
-  expect(await screen.findByText('Your password is changed.')).toBeTruthy();
+  expect(await screen.findByText(/Your password is changed\./)).toBeTruthy();
+  expect(sessionStorage.getItem('verta_token')).toBe('new-token'); // this phone stays logged in
 });
 
 test('a junior who rates everything 1 gets the kinder message, and no suggestion on Profile', async () => {
@@ -119,18 +120,18 @@ test('the moon button is on every kind of page, and keeps test answers', async (
   expect(screen.getByText('Question 2 of 6')).toBeTruthy();
   expect(screen.getByLabelText('Rating 2').getAttribute('aria-pressed')).toBe('true');
   await user.click(screen.getByRole('button', { name: 'Switch to dark' }));
-  for (const path of ['/', '/login', '/signup', '/terms', '/courses/2', '/assessment/intro', '/home', '/result', '/profile', '/settings', '/review', '/nope']) {
+  for (const path of ['/', '/login', '/signup', '/forgot-password', '/reset-password', '/terms', '/privacy', '/parent', '/courses', '/courses/2', '/assessment/intro', '/home', '/result', '/profile', '/settings', '/review', '/team', '/nope']) {
     cleanup();
     show(path);
     expect(screen.getAllByRole('button', { name: 'Switch to light' })).toHaveLength(1);
   }
 });
 
-test.each(['/login', '/terms', '/settings'])('the help email on %s opens the mail app and can be copied', async (path) => {
+test.each(['/forgot-password', '/parent', '/settings'])('the help email on %s opens the mail app and can be copied', async (path) => {
   startFakeBackend();
   await openAs('JSS', path);
-  const email = 'afolabiprecious099@gmail.com';
-  expect(screen.getByRole('link', { name: email }).getAttribute('href')).toBe(`mailto:${email}`);
+  const email = 'vertavee@gmail.com';
+  expect((await screen.findByRole('link', { name: email })).getAttribute('href')).toBe(`mailto:${email}`);
   await user.click(screen.getByRole('button', { name: 'Copy the help email' }));
   expect(await screen.findByText('Copied')).toBeTruthy();
   expect(await navigator.clipboard.readText()).toBe(email);

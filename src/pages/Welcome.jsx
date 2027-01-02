@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/ui.jsx';
+import { CourseRows } from '../components/CourseList.jsx';
 import Student from '../components/Student.jsx';
 import Avatar from '../components/Avatar.jsx';
 import Skyline from '../components/Skyline.jsx';
@@ -32,6 +33,7 @@ export default function Welcome() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
+  const [field, setField] = useState(INTERESTS[0]); // the circle that is open
   const live = useLive();
   const rootRef = useRef(null);
   useReveal(rootRef);
@@ -89,15 +91,20 @@ export default function Welcome() {
         </section>
 
         <section className="lp-inner" id="interests" aria-labelledby="int-h">
-          <div className="lp-head reveal"><h2 id="int-h">Explore by interest</h2><p>Pick a field and see the courses that fit you.</p></div>
+          <div className="lp-head reveal"><h2 id="int-h">Explore by interest</h2><p>Tap a field to see some of its courses.</p></div>
           <div className="circles">
             {INTERESTS.map((i, n) => (
-              <div className="circle-item reveal" style={{ '--d': n }} key={i.name}>
-                <div className="ring-btn"><span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: i.icon }} /></span></div>
+              <button type="button" className="circle-item reveal" style={{ '--d': n }} key={i.name} aria-pressed={field === i} aria-controls="field-courses" onClick={() => setField(i)}>
+                <span className="ring-btn"><span><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: i.icon }} /></span></span>
                 {i.name}
-              </div>
+              </button>
             ))}
           </div>
+          <section className="card pad stack field-courses reveal" id="field-courses" aria-labelledby="field-h">
+            <h3 id="field-h" aria-live="polite">{field.name}</h3>
+            <CourseRows courses={field.courses.map((c) => ({ ...c, track: field.track }))} />
+            {!gated && <Link className="see-all" to={start}>Take the free test to find your best fit</Link>}
+          </section>
         </section>
 
         <section className="lp-band" id="how" aria-labelledby="how-h">
@@ -135,7 +142,7 @@ export default function Welcome() {
       <footer className="lp-foot">
         <Logo />
         <span><a href="#how">Diagnostic</a> · <a href="#interests">Courses</a></span>
-        <span>© Verta · <Link to="/terms">Terms and Privacy</Link></span>
+        <span>© Verta · <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link></span>
       </footer>
     </div>
   );

@@ -12,9 +12,10 @@ Written 23 December 2026 from the backend code. **The values in these examples a
 - Errors arrive as `{ "message": "..." }` or `{ "error": "..." }`. Read both.
 
 ## Sign up: POST /api/auth/signup
-Send (all required, level is `JSS` or `SSS`):
+Send (level is `JSS` or `SSS`, and only students under 18 send `consent_code`):
 ```json
-{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS", "accept_terms": true }
+{ "full_name": "Ada Obi", "email": "ada@example.com", "password": "test-password", "level": "SSS", "accept_terms": true,
+  "date_of_birth": "2011-04-09", "privacy_version": "2027-01-01", "consent_code": "ABCD-2345" }
 ```
 Get (201):
 ```json
@@ -25,6 +26,10 @@ Get (201):
 }
 ```
 Password needs at least 8 characters and `accept_terms` must be `true`. Errors: 400 bad input, 409 email already used.
+Under 18 without a code gives 403 `NEEDS_CONSENT`. A wrong or used code gives 400 `BAD_CODE`.
+
+## Parent permission, school codes and deleting an account
+See `docs/PARENT_CONSENT.md` in the backend.
 
 ## Log in: POST /api/auth/login
 Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign up, with `"message": "Login successful"`. Wrong details give 401. After 10 failed tries in 15 minutes you get 429.
@@ -46,8 +51,13 @@ Send `{ "email": "...", "password": "..." }`. Get (200) the same shape as sign u
 Send `{ "full_name": "Ada Okafor" }`. Get (200) `{ "user": { "id": 1, "full_name": "Ada Okafor" } }`. 400 if it is empty or over 150 characters.
 
 ## Change password: POST /api/auth/password (login needed)
-Send `{ "current_password": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed" }`.
+Send `{ "current_password": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed", "token": "fake-token" }`.
+Save the new token. Every older login for this account, including the one you sent, now gets 401.
 A wrong current password gives 400 with `"code": "WRONG_PASSWORD"`, not 401, because 401 means the login itself ended. After 10 failed tries in 15 minutes you get 429.
+
+## Forgot password: POST /api/auth/forgot, then POST /api/auth/reset
+First send `{ "email": "ada@example.com" }`. Get (200) the same answer whether or not the email has an account. 503 with `"code": "RESET_NOT_READY"` means the email settings are missing on Render. At most 3 an hour for one email, then 429.
+The email links to `/reset-password#<token>`. Send `{ "token": "...", "new_password": "..." }`. Get (200) `{ "message": "Password changed" }`, and every older login ends. 400 with `"code": "LINK_ENDED"` means the link was used or is over 1 hour old.
 
 ## Department: POST /api/aptitude/department (login needed, seniors only)
 Send `{ "department": "Arts" }` before asking for the questions. It can be changed until the test is finished.
@@ -112,14 +122,17 @@ Same as the final result, without `tie`. The `groups` test has a `groups` list i
   "name": "Medicine & Surgery",
   "description": "Sample description",
   "jamb_combination": "English, Biology, Chemistry, Physics",
-  "salary_range": "Sample Naira range",
-  "usd_salary_range": "Sample dollar range",
+  "salary_range": null,
+  "usd_salary_range": null,
+  "salary_source": null,
   "olevel_requirements": "Sample requirements",
   "career_paths": "Medical Doctor, Surgeon",
   "industry_verticals": "Healthcare, Research",
   "primary_track": "Science"
 }
 ```
+
+The three salary fields are `null` until `SALARY_SOURCE` is set in Render (see `src/config/salary.js` in the backend).
 
 ## Universities for a course: GET /api/courses/1/universities
 Optional filter: `?type=Federal`, `State` or `Private`.
