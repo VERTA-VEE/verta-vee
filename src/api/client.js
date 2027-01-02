@@ -63,10 +63,14 @@ export const api = {
     level: user.level, department: low(user.department), finished: user.assessment_locked,
     reviewer: user.is_reviewer === true, // may open the cut-off review page
     team: user.is_team === true, // may open the parent permission page
+    olu: user.olu === true, // false until the team switches Olu on
   })),
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
   // Every older login ends. The answer has the new token that keeps this phone logged in.
   changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
+
+  // Olu. Takes the whole chat, { role, text }, because Verta does not save it. The last one is the new message.
+  chat: (messages) => request('/chat', { method: 'POST', body: { message: messages.at(-1).text, history: messages.slice(0, -1) } }),
 
   // Deletes everything saved about this student, for good.
   deleteAccount: (password) => request('/auth/delete', { method: 'POST', body: { password } }),

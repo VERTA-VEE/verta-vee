@@ -68,7 +68,7 @@ test('a student under 18 asks a parent, waits, then signs up with the code', asy
   expect((await screen.findByLabelText('Full name')).value).toBe('Ada');
   await fillForm();
   await screen.findByRole('button', { name: 'Start' });
-  expect(sentTo(backend, '/auth/signup')[0]).toMatchObject({ date_of_birth: `${YOUNG}-04-09`, privacy_version: '2027-01-01', consent_code: 'GOOD-CODE' });
+  expect(sentTo(backend, '/auth/signup')[0]).toMatchObject({ date_of_birth: `${YOUNG}-04-09`, privacy_version: '2027-01-02', consent_code: 'GOOD-CODE' });
   expect(sessionStorage.getItem('verta_born')).toBeNull();
 });
 
@@ -114,7 +114,7 @@ test('a parent reads, agrees, and copies the code', async () => {
   expect(await navigator.clipboard.readText()).toBe('VT7K-4MQ2');
   expect(screen.getByRole('button', { name: 'Copied ✓' })).toBeTruthy();
   expect(screen.getByText(/We’ve emailed you a copy/)).toBeTruthy();
-  expect(sentTo(backend, '/consent/answer')).toEqual([{ token: 'good', agree: true, parent_name: 'Ngozi Obi', relationship: 'Mother', is_adult_guardian: true, accept_privacy: true, privacy_version: '2027-01-01' }]);
+  expect(sentTo(backend, '/consent/answer')).toEqual([{ token: 'good', agree: true, parent_name: 'Ngozi Obi', relationship: 'Mother', is_adult_guardian: true, accept_privacy: true, privacy_version: '2027-01-02' }]);
 });
 const tap2 = async (name) => user.click(await screen.findByRole('button', { name }));
 

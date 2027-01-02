@@ -20,6 +20,7 @@ import CloseCall from './pages/CloseCall.jsx';
 import Result from './pages/Result.jsx';
 import Home from './pages/Home.jsx';
 import CourseDetail from './pages/CourseDetail.jsx';
+import Olu from './pages/Olu.jsx';
 import Profile from './pages/Profile.jsx';
 import Settings from './pages/Settings.jsx';
 import Review from './pages/Review.jsx';
@@ -62,6 +63,7 @@ export default function App() {
       <Route element={<RequireAuth><Layout /></RequireAuth>}>
         <Route path="/home" element={<Home />} />
         <Route path="/result" element={<Result />} />
+        <Route path="/olu" element={<Olu />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/account" element={<Navigate to="/profile" replace />} /> {/* the old address */}

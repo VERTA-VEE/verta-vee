@@ -30,6 +30,8 @@ function About({ name }) {
         <li>It does not test intelligence or ability.</li>
         <li>It does not promise admission to any school.</li>
       </ul>
+      <h2>Olu, our AI helper</h2>
+      <p>Verta is adding Olu, an AI helper that answers questions about courses and universities. It may not be open yet. If {name} uses it, the messages in the chat go to Anthropic, an AI company in the United States, which writes the answers. We don’t send {name}’s name, email or test result, and Verta doesn’t save the chat.</p>
       <h2>What we save</h2>
       <p>{name}’s name, date of birth, level, department, email and test result. We also save your name, your email and the permission you give.</p>
       <h2>Who can see it</h2>

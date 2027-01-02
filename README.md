@@ -41,5 +41,5 @@ src/
 
 ## Built but switched off
 
-Olu chat (`pages/Olu.jsx`), Scholar and payment (`pages/Scholar.jsx`) and the launch countdown
+Scholar and payment (`pages/Scholar.jsx`) and the launch countdown
 (`components/LaunchCountdown.jsx`) are not linked from any page yet.

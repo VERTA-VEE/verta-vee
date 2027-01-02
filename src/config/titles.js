@@ -17,6 +17,7 @@ const TITLES = {
   '/assessment/close-call': 'Your choice',
   '/home': 'Home',
   '/result': 'Your result',
+  '/olu': 'Olu',
   '/profile': 'Profile',
   '/settings': 'Settings',
   '/review': 'Check cut-off marks',

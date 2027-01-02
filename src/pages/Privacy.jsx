@@ -38,8 +38,17 @@ export default function Privacy() {
       <h2>How the results work</h2>
       <p>A computer adds up the answers to give each score. The score shows interests, not ability, and it never decides a student’s track. You can ask us to explain a result, or object to it.</p>
 
+      <h2>Olu, our AI helper</h2>
+      <p>Verta is adding Olu, an AI helper that answers questions about courses and universities. It may not be open yet when you read this. Using it is a choice.</p>
+      <ul className="list">
+        <li>The messages in the chat go to Anthropic, an AI company in the United States, and its computer program writes the answers. We don’t send the student’s name, email, date of birth or test result.</li>
+        <li>Anthropic does not use the messages to train its AI, and normally deletes them within 30 days. It can keep them for up to 2 years if its safety checks flag them.</li>
+        <li>Verta doesn’t save the chat. We only count how many messages a student sends each day, and we delete that count after about a week.</li>
+        <li>Students should not type private details in the chat, such as a phone number or address. Olu can make mistakes, and it never makes decisions about a student.</li>
+      </ul>
+
       <h2>Who can see it</h2>
-      <p>Only the Verta team members who need it, and the companies that run Verta for us: Render (our server), Neon (our database), Vercel (our website) and Google (our emails). We do not sell personal information. Schools do not see results.</p>
+      <p>Only the Verta team members who need it, and the companies that run Verta for us: Render (our server), Neon (our database), Vercel (our website), Google (our emails) and Anthropic (messages to Olu). We do not sell personal information. Schools do not see results.</p>
 
       <h2>Where it is kept</h2>
       <p>Outside Nigeria. Our server is in Frankfurt, Germany, and our database is in Virginia, in the United States. Information is encrypted while it travels between your phone, our server and our database.</p>

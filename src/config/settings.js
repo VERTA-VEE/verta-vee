@@ -14,7 +14,7 @@ export const HELP_EMAIL = 'vertavee@gmail.com';
 
 // The date on the Privacy page. It is saved with every permission, so it must change whenever that page's words change.
 // Add the new date to src/config/privacy.js in verta-backend first, or nobody can sign up.
-export const PRIVACY_VERSION = '2027-01-01';
+export const PRIVACY_VERSION = '2027-01-02';
 
 // TO CONFIRM with the team (the spec marks this as undecided).
 export const MIN_PASSWORD_LENGTH = 8;

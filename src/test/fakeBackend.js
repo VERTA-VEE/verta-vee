@@ -12,8 +12,8 @@ const TEAM_LIST = [{ id: 7, source: 'parent', student_first_name: 'Ada', parent_
   privacy_version: '2027-01-01', created_at: '2027-01-02T23:30:00Z', used_at: '2027-01-03T10:00:00Z', student_name: 'Ife Obi', student_email: 'ada@example.com', same_email: true }];
 const items = (from, n) => Array.from({ length: n }, (_, i) => ({ id: from + i, item_text: `Activity ${from + i}` }));
 
-export function startFakeBackend({ login = 401, tie = false, nothing = false, forgot = [200, {}], ask = [201, { message: 'Email sent' }], emailed = true, team = false } = {}) {
-  const account = { level: null, department: null, assessment_locked: false };
+export function startFakeBackend({ login = 401, tie = false, nothing = false, forgot = [200, {}], ask = [201, { message: 'Email sent' }], emailed = true, team = false, olu = false, chat = [200, { reply: 'Law needs Literature.', left: 4 }] } = {}) {
+  const account = { level: null, department: null, assessment_locked: false, olu };
   const calls = []; // every request, so a test can check what was sent
   let result = null;
 
@@ -22,6 +22,7 @@ export function startFakeBackend({ login = 401, tie = false, nothing = false, fo
       account.level = body.level;
       return [201, { token: 'test-token', user: { id: 1, full_name: body.full_name, email: body.email, level: body.level } }];
     }
+    if (path === '/chat') return chat;
     if (path === '/consent/ask') return ask;
     if (path === '/consent/check') return body.code === 'GOOD-CODE' ? [200, { first_name: 'Ada' }] : [400, { code: 'BAD_CODE', message: 'Not right' }];
     if (path === '/consent/open') return body.token === 'good' ? [200, { state: 'waiting', first_name: 'Ada' }] : [400, { code: 'LINK_ENDED', message: 'Ended' }];

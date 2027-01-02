@@ -6,6 +6,7 @@ import { useFetch } from '../hooks/useFetch.js';
 import { Button, Card, ErrorView, LoadingView } from '../components/ui.jsx';
 import CourseList from '../components/CourseList.jsx';
 import CourseSearch from '../components/CourseSearch.jsx';
+import InstallCard from '../components/InstallCard.jsx';
 import { TRACKS } from '../config/settings.js';
 
 export default function Home() {
@@ -36,6 +37,7 @@ export default function Home() {
   return (
     <div className="stack">
       <h1 className="title">Hi, {name}</h1>
+      <InstallCard />
       <CourseSearch>
         <div className="seg" role="tablist" aria-label="Tracks">
           {TRACKS.map((t) => (

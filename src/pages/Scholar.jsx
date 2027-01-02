@@ -23,7 +23,7 @@ export default function Scholar() {
       <Card className="pad stack">
         {PERKS.map((p) => <div key={p} className="tick-row"><span className="tick-dot" aria-hidden="true">✓</span>{p}</div>)}
       </Card>
-      <p className="tiny muted">Free students get 3 Olu messages a day.</p>
+      <p className="tiny muted">Free students get 5 Olu messages a day.</p>
       <h2>Payment</h2>
       <div className="pay-card" aria-hidden="true"><b>Verta Scholar</b><span>0000 0000 0000 0000</span></div>
       <div className="field"><label htmlFor="cn">Card number</label><input id="cn" disabled placeholder="0000 0000 0000 0000" /></div>
