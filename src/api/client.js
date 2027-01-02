@@ -7,19 +7,42 @@ const low = (t) => t?.toLowerCase();                       // "Science" -> "scie
 let onSessionEnded = () => {};
 export const setSessionEndedHandler = (fn) => { onSessionEnded = fn; };
 
+// A sleeping server needs up to a minute to wake. After this long, stop waiting and let the student try again.
+const LIMIT = 75 * 1000;
+
+// Keeps an answer in memory for a few minutes, so moving between pages does not ask for it again.
+const kept = new Map();
+export const forget = () => kept.clear();
+function remember(key, minutes, load) {
+  const old = kept.get(key);
+  if (old && Date.now() < old.until) return old.answer;
+  const entry = { answer: load(), until: Date.now() + minutes * 60 * 1000 };
+  kept.set(key, entry);
+  entry.answer.catch(() => { if (kept.get(key) === entry) kept.delete(key); }); // a failure is never kept
+  return entry.answer;
+}
+
 async function request(path, { method = 'GET', body } = {}) {
   const token = sessionStorage.getItem('verta_token'); // gone when the tab closes
   let res;
+  let data;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), LIMIT);
   try {
     res = await fetch(BASE + path, {
       method,
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body ? JSON.stringify(body) : undefined,
+      signal: stop.signal,
     });
+    // An answer that is not JSON counts as empty. One that is cut off half way is a failed request.
+    data = await res.json().catch((e) => { if (e.name === 'SyntaxError') return {}; throw e; });
   } catch {
-    throw new ApiError('Could not reach the server', 0);
+    throw new ApiError('Could not reach the server', 0, stop.signal.aborted ? 'TOO_SLOW' : undefined);
+  } finally {
+    clearTimeout(timer);
+    if (method !== 'GET') kept.delete('me'); // it may have changed the account
   }
-  const data = await res.json().catch(() => ({}));
   // 401 means this login has ended, except on Log in, where it means a wrong password.
   // A page can have several requests running, so only the first 401 for a login counts.
   const stillCurrent = token && sessionStorage.getItem('verta_token') === token;
@@ -58,13 +81,17 @@ export const api = {
   forgotPassword: (email) => request('/auth/forgot', { method: 'POST', body: { email } }),
   resetPassword: (token, next) => request('/auth/reset', { method: 'POST', body: { token, new_password: next } }),
 
-  // The saved account: level, department and whether the test is already finished.
-  me: () => request('/auth/me').then(({ user }) => ({
-    level: user.level, department: low(user.department), finished: user.assessment_locked,
-    reviewer: user.is_reviewer === true, // may open the cut-off review page
-    team: user.is_team === true, // may open the parent permission page
-    olu: user.olu === true, // false until the team switches Olu on
-  })),
+  // The saved account: level, department and whether the test is already finished. Kept for a minute.
+  // The test asks for a fresh one, because it can only be taken once.
+  me: (fresh) => {
+    if (fresh === true) kept.delete('me');
+    return remember('me', 1, () => request('/auth/me')).then(({ user }) => ({
+      level: user.level, department: low(user.department), finished: user.assessment_locked,
+      reviewer: user.is_reviewer === true, // may open the cut-off review page
+      team: user.is_team === true, // may open the parent permission page
+      olu: user.olu === true, // false until the team switches Olu on
+    }));
+  },
   changeName: (fullName) => request('/auth/me', { method: 'PATCH', body: { full_name: fullName } }).then(({ user }) => user.full_name),
   // Every older login ends. The answer has the new token that keeps this phone logged in.
   changePassword: (current, next) => request('/auth/password', { method: 'POST', body: { current_password: current, new_password: next } }),
@@ -135,7 +162,8 @@ export const api = {
     }),
   },
 
-  courses: (track) => request('/courses').then((d) => d.courses
+  // Kept for 10 minutes. Course names and words rarely change.
+  courses: (track) => remember('courses', 10, () => request('/courses')).then((d) => d.courses
     .map((c) => ({ ...c, track: low(c.primary_track) }))
     .filter((c) => !track || c.track === track)),
 
@@ -147,6 +175,7 @@ export const api = {
     return {
       name: c.name, track: low(c.primary_track), description: c.description,
       jambSubjects: c.jamb_combination, oLevel: c.olevel_requirements,
+      industries: c.industry_verticals,
       salary: c.salary_range, salarySource: c.salary_source,
       universities: u.universities.map((x) => ({
         name: x.name, state: x.state, type: x.type, session: x.cutoff_session,

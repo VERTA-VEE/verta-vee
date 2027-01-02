@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import { setTitle, titleFor } from './config/titles.js';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Layout from './components/Layout.jsx';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import Welcome from './pages/Welcome.jsx';
@@ -36,9 +37,16 @@ function RequireAuth({ children }) {
 const WithToggle = () => <div className="with-toggle"><div className="corner"><ThemeToggle /></div><Outlet /></div>;
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash, state } = useLocation();
+  const how = useNavigationType(); // POP means Back, Forward or a reload, where the browser returns to the same place itself
   useEffect(() => setTitle(titleFor(pathname)), [pathname]);
+  // A new page, or a new step of Sign up, opens at the top. Typing in the course search stays where it is.
+  useLayoutEffect(() => {
+    if (how !== 'POP' && !hash) window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, state?.step]);
   return (
+    <ErrorBoundary page={pathname}>
     <Routes>
       <Route path="/" element={<Welcome />} />
       <Route element={<WithToggle />}>
@@ -71,5 +79,6 @@ export default function App() {
         <Route path="/team" element={<Team />} />
       </Route>
     </Routes>
+    </ErrorBoundary>
   );
 }

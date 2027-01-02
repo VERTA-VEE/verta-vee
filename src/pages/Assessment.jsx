@@ -30,7 +30,7 @@ function NotReady({ department }) {
 async function loadTest() {
   const questions = api.questions();
   questions.catch(() => {}); // handled below, unless the student has already finished
-  const me = await api.me();
+  const me = await api.me(true);
   return me.finished ? { finished: true } : questions;
 }
 

@@ -26,7 +26,7 @@ test('a choice that was already saved opens the result', async () => {
   };
 
   const entry = { pathname: '/assessment/close-call', state: { options: ['science', 'arts'] } };
-  render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  render(<MemoryRouter useTransitions={false} initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
   await user.click(screen.getByRole('button', { name: /Science/ }));
   await user.click(screen.getByRole('button', { name: 'Confirm my choice' }));
   await screen.findByText(/couldn’t save your choice/);

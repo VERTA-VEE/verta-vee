@@ -7,7 +7,7 @@ import { TRACKS } from '../config/settings.js';
 
 // Loads the account first, because the level decides what this screen shows.
 async function loadIntro() {
-  const me = await api.me();
+  const me = await api.me(true);
   if (me.finished || me.level === 'SSS') return { me, count: null };
   // Juniors all get the same questions, so we can say how many. If this fails, the screen still works.
   const data = await api.questions().catch(() => null);

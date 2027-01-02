@@ -12,7 +12,7 @@ let user;
 beforeEach(() => { user = userEvent.setup(); });
 afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); vi.useRealTimers(); });
 
-const show = (entry) => render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const show = (entry) => render(<MemoryRouter useTransitions={false} initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 const logInAs = (id) => {
   sessionStorage.setItem('verta_token', `token-${id}`);
   sessionStorage.setItem('verta_user', JSON.stringify({ id, fullName: 'Ada Obi', level: 'JSS' }));

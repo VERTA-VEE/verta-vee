@@ -11,7 +11,7 @@ import { searchCourses } from './utils/courses.js';
 let user;
 beforeEach(() => { user = userEvent.setup(); });
 afterEach(() => { cleanup(); sessionStorage.clear(); });
-const show = (entry) => render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const show = (entry) => render(<MemoryRouter useTransitions={false} initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
 test('a student asks for a reset link from Log in, with the email they already typed', async () => {
   const backend = startFakeBackend();

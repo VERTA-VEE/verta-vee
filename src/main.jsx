@@ -14,7 +14,8 @@ const Router = import.meta.env.VITE_ROUTER === 'memory' ? MemoryRouter : Browser
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <Router>
+    {/* Without useTransitions off, pages change a moment late: typing in the search box jumps, and logging out forgets where to return. */}
+    <Router useTransitions={false}>
       <AuthProvider>
         <App />
       </AuthProvider>

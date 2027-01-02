@@ -9,7 +9,7 @@ test('landing page shows the main message and switches theme', async () => {
   startFakeBackend(); // so the wake up call never leaves the test
   const user = userEvent.setup();
   render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter useTransitions={false} initialEntries={['/']}>
       <AuthProvider><App /></AuthProvider>
     </MemoryRouter>
   );

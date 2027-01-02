@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const show = (path) => render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const show = (path) => render(<MemoryRouter useTransitions={false} initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 const ask = async (words) => {
   await user.type(await screen.findByLabelText('Ask Olu a question'), words);
   await user.click(screen.getByRole('button', { name: 'Send' }));

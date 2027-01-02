@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useFetch } from '../hooks/useFetch.js';
 import { BackBar, Card, ErrorView, LoadingView, StateView } from '../components/ui.jsx';
 import { trackLabel } from '../config/settings.js';
@@ -26,12 +27,13 @@ function UniversityName({ name }) {
 export default function CourseDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { data: c, loading, error, retry, slow } = useFetch(() => api.course(id), [id]);
   const [filter, setFilter] = useState('All');
   useEffect(() => { if (c) setTitle(c.name); }, [c]);
 
   if (loading) return <LoadingView slow={slow} />;
-  if (error?.status === 404) return <StateView icon="search" title="We can’t find that course" text="The link may be old. Let’s get you back." actionLabel="Back to Home" onAction={() => navigate('/home')} />;
+  if (error?.status === 404) return <StateView icon="search" title="We can’t find that course" text="The link may be old. Let’s get you back." actionLabel="Back to Home" onAction={() => navigate(user ? '/home' : '/')} />;
   if (error) return <ErrorView error={error} retry={retry} />;
 
   const unis = c.universities.filter((u) => filter === 'All' || u.type === filter);
@@ -47,6 +49,12 @@ export default function CourseDetail() {
         <div>JAMB subjects: {na(c.jambSubjects)}</div>
         <div>O Level: {na(c.oLevel)}</div>
       </Card>
+      {c.industries && (
+        <Card className="pad details">
+          <h2>Where it can lead</h2>
+          <div>{c.industries}</div>
+        </Card>
+      )}
       {c.salary && c.salarySource && ( // never a figure without its source. The switch is SALARY_SOURCE in Render
         <Card className="pad">
           <div className="tiny muted">Estimated salary</div>

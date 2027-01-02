@@ -41,7 +41,7 @@ beforeEach(() => {
   };
 });
 afterEach(() => { cleanup(); sessionStorage.clear(); });
-const open = (path) => render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const open = (path) => render(<MemoryRouter useTransitions={false} initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 const card = (text) => screen.getByText(text).closest('.review-mark');
 
 test('a reviewer opens the page from Settings, sees crawler problems and approves a mark', async () => {

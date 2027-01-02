@@ -100,8 +100,9 @@ export const WakingNote = ({ show }) => (
   <p className="center tiny muted" role="status">{show ? 'Verta is waking up. This can take up to a minute.' : ''}</p>
 );
 
-// Shows the right friendly screen for a failed request (offline vs. other error).
+// Shows the right friendly screen for a failed request: too slow, offline, or another error.
 export function ErrorView({ error, retry }) {
+  if (error?.code === 'TOO_SLOW') return <StateView icon="wake" title="Verta is taking too long" text="The server did not answer in time. Please try again." actionLabel="Try again" onAction={retry} />;
   const offline = error?.status === 0 || !navigator.onLine;
   return offline
     ? <StateView icon="offline" title="You seem to be offline" text="Check your connection, then try again." actionLabel="Try again" onAction={retry} />

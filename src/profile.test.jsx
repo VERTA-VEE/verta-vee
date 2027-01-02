@@ -11,7 +11,7 @@ let user;
 beforeEach(() => { user = userEvent.setup(); });
 afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); });
 
-const show = (entry) => render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const show = (entry) => render(<MemoryRouter useTransitions={false} initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
 // Creates the account through the pretend backend, then opens a page as that student.
 async function openAs(level, entry, department) {

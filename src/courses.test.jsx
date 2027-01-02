@@ -10,11 +10,11 @@ import { otherName, searchCourses } from './utils/courses.js';
 
 beforeEach(() => { sessionStorage.clear(); startFakeBackend(); });
 afterEach(cleanup);
-const open = (path) => render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const open = (path) => render(<MemoryRouter useTransitions={false} initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 
 test('search looks in every department, and clearing it brings the normal list back', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter><CourseSearch><p>The normal list</p></CourseSearch></MemoryRouter>);
+  render(<MemoryRouter useTransitions={false}><CourseSearch><p>The normal list</p></CourseSearch></MemoryRouter>);
   const box = screen.getByLabelText('Search all courses');
   await user.type(box, 'medicine and');
   expect((await screen.findByRole('link', { name: /Medicine & Surgery/ })).getAttribute('href')).toBe('/courses/1');

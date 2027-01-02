@@ -4,7 +4,7 @@ Phone-first career guide for JSS and SSS students. Works on desktop too.
 
 ## Run it on your computer
 
-You need Node.js 18 or newer (check with `node -v`).
+You need Node.js 20 or newer (check with `node -v`).
 
 ```bash
 npm install     # first time only

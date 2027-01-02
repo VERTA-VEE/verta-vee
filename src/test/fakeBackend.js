@@ -1,7 +1,7 @@
 // A tiny pretend backend for the tests. It answers fetch() the way the real API does,
 // so the tests check the screens and client.js together, without the internet.
 const COURSES = [
-  { id: 1, name: 'Medicine & Surgery', primary_track: 'Science', description: 'Training to be a doctor.' },
+  { id: 1, name: 'Medicine & Surgery', primary_track: 'Science', description: 'Training to be a doctor.', industry_verticals: 'Healthcare, Research' },
   { id: 2, name: 'Law', primary_track: 'Arts' },
   { id: 3, name: 'Philosophy', primary_track: 'Arts' },
 ];
@@ -63,6 +63,7 @@ export function startFakeBackend({ login = 401, tie = false, nothing = false, fo
     }
     if (path === '/aptitude/result') return result ? [200, result] : [404, { error: 'Not taken yet' }];
     if (path === '/courses') return [200, { courses: COURSES }];
+    if (path === '/courses/1') return [200, COURSES[0]];
     if (path === '/courses/2') return [200, { ...COURSES[1], salary_range: '₦2M - ₦30M / year', salary_source: 'Test source, 2026' }];
     if (path === '/courses/3') return [200, { ...COURSES[2], salary_range: '₦1M - ₦9M / year' }];
     if (path === '/courses/2/universities') return [200, { universities: [

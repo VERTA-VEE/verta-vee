@@ -10,7 +10,7 @@ import { ageFrom, toDate } from './utils/birthDate.js';
 let user;
 beforeEach(() => { user = userEvent.setup(); window.scrollTo = () => {}; });
 afterEach(() => { cleanup(); sessionStorage.clear(); localStorage.clear(); });
-const show = (entry) => render(<MemoryRouter initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+const show = (entry) => render(<MemoryRouter useTransitions={false} initialEntries={[entry]}><AuthProvider><App /></AuthProvider></MemoryRouter>);
 const tap = (name) => user.click(screen.getByRole('button', { name }));
 const sentTo = (backend, path) => backend.calls.filter((c) => c.path === path).map((c) => c.body);
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { setSessionEndedHandler } from '../api/client.js';
+import { forget, setSessionEndedHandler } from '../api/client.js';
+import { readSaved } from '../safeStorage.js';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -8,7 +9,7 @@ export const useAuth = () => useContext(AuthContext);
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState(() => JSON.parse(sessionStorage.getItem('verta_user') || 'null'));
+  const [user, setUser] = useState(() => readSaved(sessionStorage, 'verta_user'));
 
   const signIn = (token, nextUser) => {
     sessionStorage.setItem('verta_token', token);
@@ -23,6 +24,7 @@ export function AuthProvider({ children }) {
 
   const signOut = () => {
     sessionStorage.clear(); // unfinished answers stay in localStorage, for when this student comes back
+    forget();
     setUser(null);
   };
 

@@ -21,7 +21,7 @@ async function born(year) {
 
 async function signUp(level) {
   render(
-    <MemoryRouter initialEntries={['/signup']}>
+    <MemoryRouter useTransitions={false} initialEntries={['/signup']}>
       <AuthProvider><App /></AuthProvider>
     </MemoryRouter>
   );
@@ -98,7 +98,7 @@ test('leaving the close call screen keeps a junior’s answers', async () => {
   await answerAll(6);
   await screen.findByText('It’s a close one!');
   cleanup(); // the student leaves, then comes back
-  render(<MemoryRouter initialEntries={['/assessment']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  render(<MemoryRouter useTransitions={false} initialEntries={['/assessment']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
   await screen.findByText('Question 6 of 6');
   await user.click(screen.getByRole('button', { name: 'Submit' }));
   await user.click(await screen.findByRole('button', { name: /Science/ }));
@@ -109,7 +109,7 @@ test('leaving the close call screen keeps a junior’s answers', async () => {
 
 test.each([[401, /Check your email and password/], [429, /wait 15 minutes/], [500, /on our side/]])('log in explains a %i honestly', async (login, words) => {
   startFakeBackend({ login });
-  render(<MemoryRouter initialEntries={['/login']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  render(<MemoryRouter useTransitions={false} initialEntries={['/login']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
   await user.type(screen.getByLabelText('Email'), 'ada@example.com');
   await user.type(screen.getByLabelText('Password'), 'password123');
   await user.click(screen.getByRole('button', { name: 'Log in' }));
@@ -118,7 +118,7 @@ test.each([[401, /Check your email and password/], [429, /wait 15 minutes/], [50
 
 test('a university name opens its official website, and an unchecked one is not a link', async () => {
   sessionStorage.setItem('verta_token', 'test-token');
-  render(<MemoryRouter initialEntries={['/courses/2']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
+  render(<MemoryRouter useTransitions={false} initialEntries={['/courses/2']}><AuthProvider><App /></AuthProvider></MemoryRouter>);
   const link = await screen.findByRole('link', { name: /University of Lagos/ });
   expect(link.getAttribute('href')).toBe('https://unilag.edu.ng/');
   expect(link.getAttribute('target')).toBe('_blank');

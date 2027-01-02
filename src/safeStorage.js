@@ -18,3 +18,13 @@ function ensure(name) {
 }
 ensure('localStorage');
 ensure('sessionStorage');
+
+// Reads something saved as JSON. If it cannot be read, it is thrown away, as if it was never saved.
+export function readSaved(storage, key) {
+  try {
+    const value = JSON.parse(storage.getItem(key));
+    if (value && typeof value === 'object') return value;
+  } catch { /* thrown away below */ }
+  storage.removeItem(key);
+  return null;
+}
